@@ -35,9 +35,17 @@ InstanceProxyModel::InstanceProxyModel(QObject* parent) : QSortFilterProxyModel(
 }
 void InstanceProxyModel::filterBy(QStringList mcVersions, QSet<ModLoaderType> loader)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    beginFilterChange();
+#endif
     m_mcVersions = std::move(mcVersions);
-    m_loader = loader;
+    m_loader = std::move(loader);
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
     invalidateFilter();
+#else
+    endFilterChange();
+#endif
 }
 
 void InstanceProxyModel::setSearchTerm(QString searchTerm)
@@ -45,8 +53,15 @@ void InstanceProxyModel::setSearchTerm(QString searchTerm)
     if (m_searchTerm == searchTerm) {
         return;
     }
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    beginFilterChange();
+#endif
     m_searchTerm = std::move(searchTerm);
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
     invalidateFilter();
+#else
+    endFilterChange();
+#endif
 }
 
 QVariant InstanceProxyModel::data(const QModelIndex& index, int role) const
