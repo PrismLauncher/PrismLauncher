@@ -15,6 +15,81 @@
 #include "net/RPCSink.h"
 #include "tasks/Task.h"
 
+namespace {
+std::optional<ModPlatform::IndexedVersion> getLatestVersion(const QList<ModPlatform::IndexedVersion>& versions,
+                                                            const QSet<ModLoaderType>& instanceLoaders,
+                                                            const QSet<ModLoaderType>& fallback,
+                                                            bool checkLoaders,
+                                                            std::vector<ModPlatform::IndexedVersionType> releaseTypes)
+{
+    if (!checkLoaders) {
+        std::optional<ModPlatform::IndexedVersion> ver;
+        for (const auto& fileTmp : versions) {
+            if (!releaseTypes.empty() && !std::ranges::contains(releaseTypes, fileTmp.versionType)) {
+                continue;
+            }
+            if (!ver.has_value() || fileTmp.date > ver->date) {
+                ver = fileTmp;
+            }
+        }
+        return ver;
+    }
+    QHash<ModLoaderType, ModPlatform::IndexedVersion> bestMatch;
+    auto checkVersion = [&bestMatch](const ModPlatform::IndexedVersion& version, const ModLoaderType& loader) {
+        if (bestMatch.contains(loader)) {
+            auto best = bestMatch.value(loader);
+            if (version.date > best.date) {
+                bestMatch[loader] = version;
+            }
+        } else {
+            bestMatch[loader] = version;
+        }
+    };
+    for (const auto& fileTmp : versions) {
+        if (!releaseTypes.empty() && !std::ranges::contains(releaseTypes, fileTmp.versionType)) {
+            continue;
+        }
+        if (fileTmp.loaders.isEmpty()) {
+            checkVersion(fileTmp, ModLoaderType::Invalid);
+        } else {
+            for (auto loader : fileTmp.loaders) {
+                checkVersion(fileTmp, loader);
+            }
+        }
+    }
+    // edge case: mod has installed for forge but the instance is fabric => fabric version will be prioritizated on update
+    QList<ModLoaderType> currentLoaders;
+    for (const auto loader : ModLoaderType::all()) {
+        if (instanceLoaders.contains(loader)) {
+            currentLoaders.append(loader);
+        }
+    }
+    for (const auto loader : ModLoaderType::all()) {
+        if (fallback.contains(loader)) {
+            currentLoaders.append(loader);
+        }
+    }
+    currentLoaders.append(ModLoaderType::Invalid);  // add a fallback in case the versions do not define a loader
+
+    for (const auto loader : currentLoaders) {
+        if (!bestMatch.contains(loader)) {
+            continue;
+        }
+
+        auto bestForLoader = bestMatch.value(loader);
+        // awkward case where the mod has only two loaders and one of them is not specified
+        if (loader.isValid() && bestMatch.contains(ModLoaderType::Invalid) && bestMatch.size() == 2) {
+            auto bestForNoLoader = bestMatch.value(ModLoaderType::Invalid);
+            if (bestForNoLoader.date > bestForLoader.date) {
+                return bestForNoLoader;
+            }
+        }
+        return bestForLoader;
+    }
+
+    return {};
+}
+}  // namespace
 bool FlameCheckUpdate::abort()
 {
     bool result = false;
@@ -73,8 +148,8 @@ void FlameCheckUpdate::getLatestVersionCallback()
         pack->versions = *response;
         pack->versionsLoaded = true;
 
-        auto latestVer = FlameAPI::getLatestVersion(pack->versions, m_loadersList, resource->metadata()->loaders, !m_loadersList.isEmpty(),
-                                                    m_releaseTypes);
+        auto latestVer =
+            getLatestVersion(pack->versions, m_loadersList, resource->metadata()->loaders, !m_loadersList.isEmpty(), m_releaseTypes);
 
         setStatus(tr("Parsing the API response from CurseForge for '%1'...").arg(resource->name()));
 
