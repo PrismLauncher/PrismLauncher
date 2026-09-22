@@ -106,7 +106,7 @@ GlobalConfig loadConfig(const INIFile& file)
     conf.consoleOverflowStop = file.convert("ConsoleOverflowStop", true);
 
     conf.instanceDir = file.convert<QString>("InstanceDir", "instances");
-    conf.additionalInstanceDirs = Json::toStringList(file.convert<QString>("AdditionalInstanceDirs"));
+    conf.additionalInstanceDirs = Json::toStringList(file.convert<QString>("AdditionalInstanceDirs", "[]"));
     conf.lastUsedInstDirForNewInstance = file.convert<QString>("LastUsedInstDirForNewInstance");
     conf.centralModsDir = file.convert<QString>("CentralModsDir", "mods");
     conf.iconsDir = file.convert<QString>("IconsDir", "icons");
