@@ -4,6 +4,7 @@
 
 #include "ManagedPackPage.h"
 #include <QDesktopServices>
+#include <QInputDialog>
 #include <QLineEdit>
 #include <QUrl>
 #include <QUrlQuery>
