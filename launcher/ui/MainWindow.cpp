@@ -995,7 +995,7 @@ void MainWindow::processURLs(QList<QUrl> urls)
 
                     {  // drop stack
                         ProgressDialog dlUrlDialod(this);
-                        dlUrlDialod.setSkipButton(true, tr("Abort"));
+                        dlUrlDialod.showSkipButton();
                         dlUrlDialod.execWithTask(job.get());
                     }
                 }
