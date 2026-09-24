@@ -26,8 +26,6 @@ class ModrinthAPI final : public ResourceAPI {
    public:
     auto getSortingMethods() const -> QList<ResourceAPI::SortingMethod> override;
 
-    static QString getModpackIdFromUrl(const QUrl& url);
-
     bool supportsModLoader(ModLoaderType loader) const override;
 
    public slots:
