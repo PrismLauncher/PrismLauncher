@@ -1,5 +1,6 @@
 #pragma once
 
+#include <qset.h>
 #include <QDialog>
 #include <QItemSelection>
 
@@ -18,7 +19,7 @@ class ImportResourceDialog : public QDialog {
     ~ImportResourceDialog() override;
     QString selectedInstanceKey;
 
-    void filterBy(QStringList mcVersions, ModPlatform::ModLoaderTypes loader = ModPlatform::ModLoaderType::None);
+    void filterBy(QStringList mcVersions, QSet<ModLoaderType> loader = {});
 
    private:
     Ui::ImportResourceDialog* m_ui;
@@ -27,7 +28,10 @@ class ImportResourceDialog : public QDialog {
     InstanceProxyModel* m_proxyModel;
 
     QStringList m_mcVersions;
-    ModPlatform::ModLoaderTypes m_loader;
+    QSet<ModLoaderType> m_loader;
+
+    void setSelectedInstanceKey(QString key);
+    void selectFirstInstance();
 
    private slots:
     void selectionChanged(QItemSelection, QItemSelection);

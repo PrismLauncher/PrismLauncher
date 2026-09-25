@@ -33,7 +33,7 @@ InstanceProxyModel::InstanceProxyModel(QObject* parent) : QSortFilterProxyModel(
     // FIXME: use loaded translation as source of locale instead, hook this up to translation changes
     m_naturalSort.setLocale(QLocale::system());
 }
-void InstanceProxyModel::filterBy(QStringList mcVersions, ModPlatform::ModLoaderTypes loader)
+void InstanceProxyModel::filterBy(QStringList mcVersions, QSet<ModLoaderType> loader)
 {
     m_mcVersions = std::move(mcVersions);
     m_loader = loader;
@@ -97,7 +97,7 @@ bool InstanceProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sour
     if (!m_searchTerm.isEmpty() && !inst->name().contains(m_searchTerm, Qt::CaseInsensitive)) {
         return false;
     }
-    if (m_mcVersions.isEmpty() && m_loader == ModPlatform::ModLoaderType::None) {
+    if (m_mcVersions.isEmpty() && m_loader.isEmpty()) {
         return true;
     }
     auto* profile = inst->getPackProfile();
@@ -105,11 +105,11 @@ bool InstanceProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sour
         return true;
     }
     const auto mcVersion = profile->getComponentVersion("net.minecraft");
-    auto loader = profile->getSupportedModLoaders().value_or(ModPlatform::ModLoaderTypes(0));
+    auto loader = profile->getSupportedModLoaders();
     if (!m_mcVersions.isEmpty() && !m_mcVersions.contains(mcVersion)) {
         return false;
     }
-    if (m_loader != ModPlatform::ModLoaderType::None && !loader.testAnyFlags(m_loader)) {
+    if (!m_loader.isEmpty() && !loader.intersects(m_loader)) {
         return false;
     }
     return true;

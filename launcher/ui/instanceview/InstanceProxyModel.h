@@ -25,7 +25,7 @@ class InstanceProxyModel : public QSortFilterProxyModel {
    public:
     explicit InstanceProxyModel(QObject* parent = nullptr);
 
-    void filterBy(QStringList mcVersions, ModPlatform::ModLoaderTypes loader = ModPlatform::ModLoaderType::None);
+    void filterBy(QStringList mcVersions, QSet<ModLoaderType> loader = {});
     void setSearchTerm(QString searchTerm);
 
    protected:
@@ -39,5 +39,5 @@ class InstanceProxyModel : public QSortFilterProxyModel {
 
     QString m_searchTerm;
     QStringList m_mcVersions;
-    ModPlatform::ModLoaderTypes m_loader;
+    QSet<ModLoaderType> m_loader;
 };
