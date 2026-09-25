@@ -18,7 +18,7 @@ class ImportResourceDialog : public QDialog {
     ~ImportResourceDialog() override;
     QString selectedInstanceKey;
 
-    void sortBy(QStringList mcVersions, ModPlatform::ModLoaderTypes loader = ModPlatform::ModLoaderType::None);
+    void sortBy(QStringList mcVersions, QSet<ModLoaderType> loader = {});
 
    private:
     Ui::ImportResourceDialog* m_ui;
@@ -27,7 +27,7 @@ class ImportResourceDialog : public QDialog {
     InstanceProxyModel* m_proxyModel;
 
     QStringList m_mcVersions;
-    ModPlatform::ModLoaderTypes m_loader;
+    QSet<ModLoaderType> m_loader;
 
     void setSelectedInstanceKey(QString key);
     void selectFirstInstance();

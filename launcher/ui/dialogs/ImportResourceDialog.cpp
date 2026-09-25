@@ -105,7 +105,7 @@ ImportResourceDialog::~ImportResourceDialog()
 {
     delete m_ui;
 }
-void ImportResourceDialog::sortBy(QStringList mcVersions, ModPlatform::ModLoaderTypes loader)
+void ImportResourceDialog::sortBy(QStringList mcVersions, QSet<ModLoaderType> loader)
 {
     auto* instances = APPLICATION->instances();
     for (int i = 0; i < instances->count(); ++i) {
@@ -118,14 +118,14 @@ void ImportResourceDialog::sortBy(QStringList mcVersions, ModPlatform::ModLoader
     m_loader = loader;
     m_proxyModel->sortBy(std::move(mcVersions), loader);
     m_proxyModel->invalidate();
-    m_ui->button_show_all->setEnabled(m_loader != ModPlatform::ModLoaderType::None || !m_mcVersions.isEmpty());
+    m_ui->button_show_all->setEnabled(!m_loader.isEmpty() || !m_mcVersions.isEmpty());
     selectFirstInstance();
 }
 
 void ImportResourceDialog::showAllInstances(bool checked)
 {
     if (checked) {
-        m_proxyModel->sortBy({}, ModPlatform::ModLoaderType::None);
+        m_proxyModel->sortBy({});
     } else {
         m_proxyModel->sortBy(m_mcVersions, m_loader);
     }
