@@ -370,27 +370,27 @@ Result<QString> PackInstallTask::pickLoaderVersion(const Meta::VersionList::Ptr&
             return version->descriptor();
         }
 
-        return std::unexpected(tr("No matching version was found."));
+        return std::unexpected("No recommended version.");
     }
     if (m_version.loader.choose) {
         // Fabric Loader doesn't depend on a given Minecraft version.
         if (m_version.loader.type == ModLoaderType::Fabric) {
             auto choosenVersion = m_support->chooseVersion(vlist, nullptr);
             if (choosenVersion.isEmpty()) {
-                return std::unexpected(tr("No version was chosen."));
+                return std::unexpected("No choosen version");
             }
             return choosenVersion;
         }
 
         auto choosenVersion = m_support->chooseVersion(vlist, m_version.minecraft);
         if (choosenVersion.isEmpty()) {
-            return std::unexpected(tr("No version was chosen."));
+            return std::unexpected("No choosen version");
         }
         return choosenVersion;
     }
 
     if (m_version.loader.version.isEmpty()) {
-        return std::unexpected(tr("No loader version set for modpack!"));
+        return std::unexpected("Missing version");
     }
 
     return m_version.loader.version;
@@ -1074,7 +1074,11 @@ void PackInstallTask::onLoaderListLoaded()
 
     auto version = pickLoaderVersion(vlist);
     if (!version) {
-        emitFailed(tr("Failed to find version for %1 loader: %2").arg(m_version.loader.type.toString(), version.error()));
+        if (m_version.loader.recommended || m_version.loader.latest) {
+            emitFailed(tr("Failed to find version for %1 loader, error: %2").arg(m_version.loader.type.toString(), version.error()));
+        } else {
+            emitFailed(tr("No loader version set for modpack!\nError: %1").arg(version.error()));
+        }
         return;
     }
 
