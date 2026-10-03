@@ -38,6 +38,7 @@
 
 #include <QtConcurrent>
 #include <algorithm>
+#include <expected>
 #include <utility>
 
 #include "FileSystem.h"
@@ -349,61 +350,57 @@ QString PackInstallTask::getDirForModType(ModType type, const QString& raw)
     return nullptr;
 }
 
-QString PackInstallTask::getVersionForLoader(const QString& uid)
+Result<QString> PackInstallTask::pickLoaderVersion(const Meta::VersionList::Ptr& vlist)
 {
-    if (m_version.loader.recommended || m_version.loader.latest || m_version.loader.choose) {
-        auto vlist = APPLICATION->metadataIndex()->get(uid);
-        if (!vlist) {
-            emitFailed(tr("Failed to get local metadata index for %1").arg(uid));
-            return nullptr;
-        }
+    if (m_version.loader.recommended || m_version.loader.latest) {
+        for (int i = 0; i < vlist->versions().size(); i++) {
+            auto version = vlist->versions().at(i);
+            auto reqs = version->requiredSet();
 
-        vlist->waitToLoad();
-
-        if (m_version.loader.recommended || m_version.loader.latest) {
-            for (int i = 0; i < vlist->versions().size(); i++) {
-                auto version = vlist->versions().at(i);
-                auto reqs = version->requiredSet();
-
-                // filter by minecraft version, if the loader depends on a certain version.
-                // not all mod loaders depend on a given Minecraft version, so we won't do this
-                // filtering for those loaders.
-                if (m_version.loader.type != ModLoaderType::Fabric) {
-                    auto iter = std::ranges::find_if(reqs, [](const Meta::Require& req) { return req.uid == "net.minecraft"; });
-                    if (iter == reqs.end()) {
-                        continue;
-                    }
-                    if (iter->equalsVersion != m_version.minecraft) {
-                        continue;
-                    }
+            // filter by minecraft version, if the loader depends on a certain version.
+            // not all mod loaders depend on a given Minecraft version, so we won't do this
+            // filtering for those loaders.
+            if (m_version.loader.type != ModLoaderType::Fabric) {
+                auto iter = std::ranges::find_if(reqs, [](const Meta::Require& req) { return req.uid == "net.minecraft"; });
+                if (iter == reqs.end()) {
+                    continue;
                 }
-
-                if (m_version.loader.recommended) {
-                    // first recommended build we find, we use.
-                    if (!version->isRecommended()) {
-                        continue;
-                    }
+                if (iter->equalsVersion != m_version.minecraft) {
+                    continue;
                 }
-
-                return version->descriptor();
             }
 
-            emitFailed(tr("Failed to find version for %1 loader").arg(m_version.loader.type.toString()));
-            return nullptr;
-        }
-        if (m_version.loader.choose) {
-            // Fabric Loader doesn't depend on a given Minecraft version.
-            if (m_version.loader.type == ModLoaderType::Fabric) {
-                return m_support->chooseVersion(vlist, nullptr);
+            if (m_version.loader.recommended) {
+                // first recommended build we find, we use.
+                if (!version->isRecommended()) {
+                    continue;
+                }
             }
 
-            return m_support->chooseVersion(vlist, m_version.minecraft);
+            return version->descriptor();
         }
+
+        return std::unexpected("No recommended version.");
+    }
+    if (m_version.loader.choose) {
+        // Fabric Loader doesn't depend on a given Minecraft version.
+        if (m_version.loader.type == ModLoaderType::Fabric) {
+            auto choosenVersion = m_support->chooseVersion(vlist, nullptr);
+            if (choosenVersion.isEmpty()) {
+                return std::unexpected("No choosen version");
+            }
+            return choosenVersion;
+        }
+
+        auto choosenVersion = m_support->chooseVersion(vlist, m_version.minecraft);
+        if (choosenVersion.isEmpty()) {
+            return std::unexpected("No choosen version");
+        }
+        return choosenVersion;
     }
 
-    if (m_version.loader.version == nullptr || m_version.loader.version.isEmpty()) {
-        emitFailed(tr("No loader version set for modpack!"));
-        return nullptr;
+    if (m_version.loader.version.isEmpty()) {
+        return std::unexpected("Missing version");
     }
 
     return m_version.loader.version;
@@ -949,8 +946,8 @@ void PackInstallTask::onModsExtracted()
 }
 
 Result<> PackInstallTask::extractMods(const QMap<QString, VersionMod>& toExtract,
-                                  const QMap<QString, VersionMod>& toDecomp,
-                                  const QMap<QString, QString>& toCopy)
+                                      const QMap<QString, VersionMod>& toDecomp,
+                                      const QMap<QString, QString>& toCopy)
 {
     qDebug() << "PackInstallTask::extractMods:" << QThread::currentThreadId();
 
@@ -1036,21 +1033,75 @@ void PackInstallTask::install()
 
         // Minecraft
         components->setComponentVersion("net.minecraft", m_version.minecraft, true);
+    }
+
+    m_loaderUid = m_version.loader.type.componentId().value_or(QString());
+
+    if (m_loaderUid.isEmpty()) {
+        finishInstall({});
+        return;
+    }
+
+    if (!m_version.loader.recommended && !m_version.loader.latest && !m_version.loader.choose) {
+        // The pack pins the loader version, so no metadata lookup is needed.
+        finishInstall(m_version.loader.version);
+        return;
+    }
+
+    auto vlist = APPLICATION->metadataIndex()->get(m_loaderUid);
+    if (!vlist) {
+        emitFailed(tr("Failed to get local metadata index for %1").arg(m_loaderUid));
+        return;
+    }
+
+    if (vlist->isLoaded()) {
+        onLoaderListLoaded();
+        return;
+    }
+
+    setStatus(tr("Loading mod loader metadata..."));
+    auto task = vlist->getLoadTask();
+    connect(task.get(), &Task::succeeded, this, &PackInstallTask::onLoaderListLoaded);
+    connect(task.get(), &Task::failed, this, &PackInstallTask::emitFailed);
+    connect(task.get(), &Task::aborted, this, &PackInstallTask::emitAborted);
+    propagateFromOther(task.get());
+    task->start();
+}
+
+void PackInstallTask::onLoaderListLoaded()
+{
+    if (!isRunning()) {
+        return;
+    }
+
+    auto vlist = APPLICATION->metadataIndex()->get(m_loaderUid);
+    if (!vlist || !vlist->isLoaded()) {
+        emitFailed(tr("Failed to get local metadata index for %1").arg(m_loaderUid));
+        return;
+    }
+
+    auto version = pickLoaderVersion(vlist);
+    if (!version) {
+        if (m_version.loader.recommended || m_version.loader.latest) {
+            emitFailed(tr("Failed to find version for %1 loader, error: %2").arg(m_version.loader.type.toString(), version.error()));
+        } else {
+            emitFailed(tr("No loader version set for modpack!\nError: %1").arg(version.error()));
+        }
+        return;
+    }
+
+    finishInstall(*version);
+}
+
+void PackInstallTask::finishInstall(const QString& loaderVersion)
+{
+    {
+        SettingsObject::Lock lock(m_instance->settings());
+        auto* components = m_instance->getPackProfile();
 
         // Loader
-        if (m_version.loader.type.isValid()) {
-            const auto component = m_version.loader.type.componentId();
-            if (!component.has_value()) {
-                emitFailed(tr("Cannot install unsupported loader: %1").arg(m_version.loader.type.displayName()));
-                return;
-            }
-
-            const auto version = getVersionForLoader(component.value());
-            if (version == nullptr) {
-                // FIXME: really? shouldn't we emitFailed?
-                return;
-            }
-            components->setComponentVersion(component.value(), version);
+        if (!loaderVersion.isEmpty()) {
+            components->setComponentVersion(m_loaderUid, loaderVersion);
         }
 
         for (const auto& componentUid : m_componentsToInstall.keys()) {
