@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <QHash>
 #include <QList>
 #include "minecraft/ModLoaderType.h"
 #include "modplatform/ModIndex.h"

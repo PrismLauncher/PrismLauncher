@@ -1,9 +1,6 @@
 #include "ModrinthCheckUpdate.h"
 #include "Application.h"
 #include "ModrinthAPI.h"
-#include "ModrinthPackIndex.h"
-
-#include "Json.h"
 
 #include "QObjectPtr.h"
 #include "ResourceDownloadTask.h"
