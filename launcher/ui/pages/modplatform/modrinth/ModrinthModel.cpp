@@ -325,8 +325,6 @@ void ModpackListModel::logoFailed(const QString& logo)
 
 void ModpackListModel::searchRequestFinished(const QList<ModPlatform::IndexedPack>& newList)
 {
-    m_jobPtr.reset();
-
     if (newList.size() < ResourceAPI::SearchPageSize) {
         m_searchState = Finished;
     } else {
@@ -335,7 +333,8 @@ void ModpackListModel::searchRequestFinished(const QList<ModPlatform::IndexedPac
     }
 
     // When you have a Qt build with assertions turned on, proceeding here will abort the application
-    if (newList.size() == 0) {
+    if (newList.isEmpty()) {
+        m_jobPtr.reset();
         return;
     }
 
@@ -346,6 +345,8 @@ void ModpackListModel::searchRequestFinished(const QList<ModPlatform::IndexedPac
         m_modpacks.append(pack);
     }
     endInsertRows();
+
+    m_jobPtr.reset();
 }
 
 void ModpackListModel::searchRequestForOneSucceeded(ModPlatform::IndexedPack::Ptr pack)
