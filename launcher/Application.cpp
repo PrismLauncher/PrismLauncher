@@ -912,6 +912,10 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("TechnicClientID", "");
 
         m_settings->registerSetting("DisclosureFilter", "[]");
+
+        // Custom Github token
+        m_settings->registerSetting("GithubToken", "");
+
         // Init page provider
         {
             m_globalSettingsProvider = std::make_unique<GenericPageProvider>("");
