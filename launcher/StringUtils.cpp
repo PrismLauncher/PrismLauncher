@@ -36,6 +36,7 @@
 
 #include "StringUtils.h"
 
+#include <QLocale>
 #include <QRegularExpression>
 #include <QUuid>
 #include <cmath>
@@ -161,7 +162,7 @@ QString StringUtils::truncateUrlHumanFriendly(QUrl& url, int max_len, bool hard_
     return url_compact;
 }
 
-QString StringUtils::humanReadableFileSize(double bytes, int decimal_points)
+QString StringUtils::humanReadableFileSize(qint64 bytes, int decimalPoint)
 {
     const QLocale locale;
 #ifdef Q_OS_WIN
@@ -169,7 +170,7 @@ QString StringUtils::humanReadableFileSize(double bytes, int decimal_points)
 #elifdef Q_OS_MACOS
     // https://support.apple.com/en-us/102119
     const auto format = QLocale::DataSizeSIFormat;
-#elseif defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD) || defined(Q_OS_OPENBSD)
+#elif defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD) || defined(Q_OS_OPENBSD)
     // GNOME doesn't allow configuring units, and sticks with the glib default of SI https://docs.gtk.org/glib/func.format_size.html
     //
     // Some GTK desktops (like MATE) do allow users to configure units, but still default to SI
@@ -186,7 +187,7 @@ QString StringUtils::humanReadableFileSize(double bytes, int decimal_points)
 #else
     const auto format = QLocale::DataSizeIecFormat;
 #endif
-    return locale.formattedDataSize(bytes, decimal_points, format);
+    return locale.formattedDataSize(bytes, decimalPoint, format);
 }
 
 QString StringUtils::getRandomAlphaNumeric()
