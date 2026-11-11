@@ -40,6 +40,8 @@
 #include "BuildConfig.h"
 #include "Json.h"
 #include "QObjectPtr.h"
+#include "net/ApiRequest.h"
+#include "net/ChecksumValidator.h"
 #include "settings/Setting.h"
 #include "settings/SettingsObject.h"
 
@@ -1131,9 +1133,33 @@ QString MinecraftInstance::getStatusbarDescription()
     return description;
 }
 
+namespace {
+NetJob::Ptr createLoggingConfigDownloadTask(MinecraftInstance* instance)
+{
+    const auto* components = instance->getPackProfile();
+    const auto profile = components->getProfile();
+    if (!profile->getLogging().has_value()) {
+        return nullptr;
+    }
+
+    const auto& logging = profile->getLogging().value();
+
+    const auto job = makeShared<NetJob>(QObject::tr("Logging config %1").arg(logging.id), APPLICATION->network());
+
+    const auto entry = APPLICATION->metacache()->resolveEntry("log_configs", logging.id);
+    entry->setStale(true);
+
+    const auto dl = Net::ApiRequest::makeCached(logging.url, entry);
+    dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, logging.sha1));
+    job->addNetAction(dl);
+
+    return job;
+}
+}  // namespace
+
 QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
 {
-    return {
+    QList<LaunchStep::Ptr> result{
         // create folders
         makeShared<FoldersTask>(this),
         // libraries download
@@ -1143,6 +1169,12 @@ QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
         // assets update
         makeShared<AssetUpdateTask>(this),
     };
+
+    if (const auto loggingConfigDl = createLoggingConfigDownloadTask(this); loggingConfigDl != nullptr) {
+        result.append(loggingConfigDl);
+    }
+
+    return result;
 }
 
 LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, MinecraftTarget::Ptr targetToJoin)
