@@ -3,9 +3,8 @@
 #include "ResourceDownloadTask.h"
 #include "ReviewMessageBox.h"
 #include "minecraft/ModLoaderType.h"
-#include "minecraft/mod/ModFolderModel.h"
+
 #include "modplatform/CheckUpdateTask.h"
-#include "tasks/Task.h"
 
 class QTextBrowser;
 class Minecraft;
