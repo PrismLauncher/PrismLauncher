@@ -1,0 +1,21 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill": {
+    "solid": "srgb:0.03922,0.05098,0.07451,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "Water.svg",
+          "name": "Water"
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

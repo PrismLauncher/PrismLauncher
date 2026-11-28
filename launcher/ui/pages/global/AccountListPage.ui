@@ -91,7 +91,7 @@
   </action>
   <action name="actionAddOffline">
    <property name="text">
-    <string>Add &amp;Offline</string>
+    <string>Add &amp;Local Player</string>
    </property>
   </action>
   <action name="actionRefresh">

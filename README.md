@@ -1,3 +1,25 @@
+# SplashLauncher
+
+SplashLauncher is an independent community fork of [Prism Launcher](https://prismlauncher.org/). It starts with a black and navy theme and lets you create local players without Microsoft sign-in.
+
+## Play with a local profile
+
+1. Choose **Create Local Player** during setup, enter your player name, and finish the wizard. You can add more players in **Settings → Accounts → Add Local Player**.
+2. Add a Minecraft Java Edition instance with demo support, such as release 1.21.1. Launch it once with internet access so the game, assets and Java runtime can download.
+3. For later sessions without internet, right-click the installed instance and choose **Launch Offline**. An unverified profile runs the Minecraft single-player demo under the saved name. Full offline play uses Prism’s existing ownership verification.
+
+Find the **Splash Midnight** theme in the appearance settings. Microsoft sign-in, CurseForge and Imgur integrations require the fork’s own service credentials. Configure them through the existing CMake options if needed.
+
+## Build from your fork
+
+The [Build workflow](https://github.com/Username1253-wq/PrismLauncher/actions/workflows/build.yml) checks out the required Git submodules and packages the app. After applying the changes to your fork, open **Actions → Build → Run workflow**, select your branch, then download the SplashLauncher artifact for your platform from the completed run.
+
+For a local build, use a recursive Git checkout. GitHub source ZIPs omit submodule contents.
+
+## Upstream project
+
+The original Prism Launcher project documentation and credits follow.
+
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="/program_info/org.prismlauncher.PrismLauncher.logo-darkmode.svg">

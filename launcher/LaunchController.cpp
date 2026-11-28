@@ -93,25 +93,23 @@ void LaunchController::decideAccount()
         m_accountToUse = accounts->at(instanceAccountIndex);
     }
 
-    if (!accounts->anyAccountIsValid()) {
-        // Tell the user they need to log in at least one account in order to play.
+    if (!m_accountToUse && accounts->count() == 0 && m_wantedLaunchMode != LaunchMode::Demo) {
         auto reply = CustomMessageBox::selectable(m_parentWidget, tr("No Accounts"),
-                                                  tr("In order to play Minecraft, you must have at least one Microsoft "
-                                                     "account which owns Minecraft logged in. "
-                                                     "Would you like to open the account manager to add an account now?"),
+                                                  tr("Would you like to open the account manager and add a local player?"),
                                                   QMessageBox::Information, QMessageBox::Yes | QMessageBox::No)
                          ->exec();
 
         if (reply == QMessageBox::Yes) {
             // Open the account manager.
             APPLICATION->ShowGlobalSettings(m_parentWidget, "accounts");
+            m_accountToUse = accounts->defaultAccount();
         } else if (reply == QMessageBox::No) {
             // Do not open "profile select" dialog.
             return;
         }
     }
 
-    if (!m_accountToUse && accounts->anyAccountIsValid()) {
+    if (!m_accountToUse && accounts->count() > 0) {
         // If no default account is set, ask the user which one to use.
         ProfileSelectDialog selectDialog(tr("Which account would you like to use?"), ProfileSelectDialog::GlobalDefaultCheckbox,
                                          m_parentWidget);
@@ -290,18 +288,33 @@ void LaunchController::login()
     }
 
     if (m_actualLaunchMode == LaunchMode::Demo) {
-        if (m_wantedLaunchMode == LaunchMode::Demo || askPlayDemo()) {
+        if (!m_instance->supportsDemo()) {
+            emitFailed(tr("This Minecraft version does not support demo play. Choose a demo-compatible version."));
+            return;
+        }
+
+        const bool localPlayer = m_accountToUse && m_accountToUse->accountType() == AccountType::Offline;
+        if (!localPlayer && m_wantedLaunchMode != LaunchMode::Demo && !askPlayDemo()) {
+            emitAborted();
+            return;
+        }
+
+        QString name;
+        if (localPlayer) {
+            name = m_accountToUse->profileName();
+        } else {
             bool ok = false;
-            auto name = askOfflineName("Player", &ok);
-            if (ok) {
-                m_session = std::make_shared<AuthSession>();
-                m_session->MakeDemo(name, MinecraftAccount::uuidFromUsername(name).toString(QUuid::Id128));
-                launchInstance();
+            name = askOfflineName("Player", &ok);
+            if (!ok) {
+                emitAborted();
                 return;
             }
         }
 
-        emitFailed(tr("No account selected for launch"));
+        m_session = std::make_shared<AuthSession>();
+        m_session->offlineDemo = m_wantedLaunchMode == LaunchMode::Offline;
+        m_session->MakeDemo(name, MinecraftAccount::uuidFromUsername(name).toString(QUuid::Id128));
+        launchInstance();
         return;
     }
 

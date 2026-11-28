@@ -46,6 +46,20 @@ ChooseOfflineNameDialog::~ChooseOfflineNameDialog()
     delete ui;
 }
 
+MinecraftAccountPtr ChooseOfflineNameDialog::newLocalPlayer(QWidget* parent)
+{
+    ChooseOfflineNameDialog dialog(tr("Choose a name for your local player."), parent);
+    dialog.setWindowTitle(tr("Create Local Player"));
+    if (dialog.exec() != QDialog::Accepted) {
+        return nullptr;
+    }
+    auto account = MinecraftAccount::createOffline(dialog.getUsername());
+    if (account) {
+        account->login()->start();
+    }
+    return account;
+}
+
 QString ChooseOfflineNameDialog::getUsername() const
 {
     return ui->usernameTextBox->text();

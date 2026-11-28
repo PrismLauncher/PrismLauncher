@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="field" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#192b46"/><stop offset="1" stop-color="#060a10"/></linearGradient>
+    <linearGradient id="water" x2=".9" y2="1"><stop stop-color="#91c8ff"/><stop offset=".48" stop-color="#4487d2"/><stop offset="1" stop-color="#1a3a68"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="29" fill="url(#field)"/>
+  <path d="M70 20C68 39 41 48 35 70C30 88 43 104 62 105C81 106 96 90 89 71C85 60 80 50 80 42C81 53 77 59 73 62C75 49 67 39 70 20Z" fill="url(#water)"/>
+  <path d="M45 77c0 11 7 17 17 19-12 2-21-6-17-19Z" fill="#b9dcff"/>
+</svg>

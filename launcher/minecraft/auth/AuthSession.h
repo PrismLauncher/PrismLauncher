@@ -25,6 +25,8 @@ struct AuthSession {
     QString user_type;
     // the actual launch mode for this session
     LaunchMode launchMode;
+    // A cached demo still passes --demo when launched without network updates.
+    bool offlineDemo = false;
 };
 
 using AuthSessionPtr = std::shared_ptr<AuthSession>;

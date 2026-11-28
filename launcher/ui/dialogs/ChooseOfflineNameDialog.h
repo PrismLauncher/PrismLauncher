@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include "minecraft/auth/MinecraftAccount.h"
+
 #include <QDialog>
 #include <QRegularExpressionValidator>
 
@@ -33,6 +35,8 @@ class ChooseOfflineNameDialog final : public QDialog {
    public:
     explicit ChooseOfflineNameDialog(const QString& message, QWidget* parent = nullptr);
     ~ChooseOfflineNameDialog() override;
+
+    static MinecraftAccountPtr newLocalPlayer(QWidget* parent);
 
     QString getUsername() const;
     void setUsername(const QString& username) const;
