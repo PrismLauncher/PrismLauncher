@@ -313,8 +313,8 @@ void BaseInstance::setMinecraftRunning(bool running)
         settings()->set("lastTimePlayed", secondsPlayed);
 
         if (countTimePlayed()) {
-            qint64 globalTotal = APPLICATION->playtimeSettings()->get("TotalPlayTime").toLongLong();
-            APPLICATION->playtimeSettings()->set("TotalPlayTime", globalTotal + secondsPlayed);
+            qint64 globalTotal = m_globalSettings->get("TotalPlayTime").toLongLong();
+            m_globalSettings->set("TotalPlayTime", globalTotal + secondsPlayed);
         }
 
         emit propertiesChanged();
