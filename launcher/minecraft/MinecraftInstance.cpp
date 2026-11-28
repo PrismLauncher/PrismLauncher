@@ -819,6 +819,10 @@ QStringList MinecraftInstance::processMinecraftArgs(AuthSessionPtr session, Mine
     if (session != nullptr && session->launchMode == LaunchMode::Demo) {
         features.insert("is_demo_user");
     }
+    if (session != nullptr && (session->launchMode == LaunchMode::Offline || session->user_type == "offline")) {
+        // NOTE: Prism-specific extension to allow arguments only added in offline mode
+        features.insert("is_offline_user");
+    }
 
     for (const auto& arg : profile->getGameArguments()) {
         const RuleContext ctx{
