@@ -259,7 +259,7 @@ void LauncherPage::applySettings()
         for (int i = 0; i < ui->additionalInstDirsList->count(); ++i) {
             additionalDirs << ui->additionalInstDirsList->item(i)->text();
         }
-        s->set("AdditionalInstanceDirs", additionalDirs);
+        s->set("AdditionalInstanceDirs", Json::fromStringList(additionalDirs));
     }
     s->set("CentralModsDir", ui->modsDirTextBox->text());
     s->set("IconsDir", ui->iconsDirTextBox->text());
@@ -338,7 +338,7 @@ void LauncherPage::loadSettings()
     // Folders
     ui->instDirTextBox->setText(s->get("InstanceDir").toString());
     ui->additionalInstDirsList->clear();
-    ui->additionalInstDirsList->addItems(s->get("AdditionalInstanceDirs").toStringList());
+    ui->additionalInstDirsList->addItems(Json::toStringList(s->get("AdditionalInstanceDirs").toString()));
     ui->modsDirTextBox->setText(s->get("CentralModsDir").toString());
     ui->iconsDirTextBox->setText(s->get("IconsDir").toString());
     ui->downloadsDirTextBox->setText(s->get("DownloadsDir").toString());
