@@ -1,138 +1,118 @@
+<p align="center">
+  <img src="program_info/io.github.Username1253wq.SplashLauncher.svg" width="88" height="88" alt="Blue SplashLauncher water drop">
+</p>
+
 # SplashLauncher
 
-SplashLauncher is an independent community fork of [Prism Launcher](https://prismlauncher.org/). It starts with a black and navy theme and lets you create local players without Microsoft sign-in.
+**Public beta · macOS only · Minecraft: Java Edition**
 
-## Play with a local profile
+SplashLauncher is an independent fork of [Prism Launcher](https://prismlauncher.org/). It gives you a black-and-dark-blue launcher, separate installations for different Minecraft versions and modpacks, and a **Create Local Player** option on first launch. You can try a single-player demo without signing in to Microsoft.
 
-1. Choose **Create Local Player** during setup, enter your player name, and finish the wizard. You can add more players in **Settings → Accounts → Add Local Player**.
-2. Add a Minecraft Java Edition instance with demo support, such as release 1.21.1. Launch it once with internet access so the game, assets and Java runtime can download.
-3. For later sessions without internet, right-click the installed instance and choose **Launch Offline**. An unverified profile runs the Minecraft single-player demo under the saved name. Full offline play uses Prism’s existing ownership verification.
+**[Download for Mac](https://github.com/Username1253-wq/PrismLauncher/releases)** · [Install](#install-on-macos) · [First launch and macOS security](#why-macos-may-ask-before-opening) · [Play offline](#play-offline) · [Troubleshooting](#troubleshooting)
 
-Find the **Splash Midnight** theme in the appearance settings. Microsoft sign-in, CurseForge and Imgur integrations require the fork’s own service credentials. Configure them through the existing CMake options if needed.
+## Download the beta
 
-## Build from your fork
+The macOS app contains both **Apple silicon** and **Intel** executables. The same download works for either processor architecture. macOS is the only supported platform for this beta.
 
-The [Build workflow](https://github.com/Username1253-wq/PrismLauncher/actions/workflows/build.yml) checks out the required Git submodules and packages the app. After applying the changes to your fork, open **Actions → Build → Run workflow**, select your branch, then download the SplashLauncher artifact for your platform from the completed run.
+- **From a release:** Open [SplashLauncher Releases](https://github.com/Username1253-wq/PrismLauncher/releases), expand **Assets** under the beta you want, and download the file ending in `.dmg`. The **Source code** ZIP is for people who want to build the launcher themselves.
+- **From the first beta build:** Sign in to GitHub, open [the build’s Artifacts section](https://github.com/Username1253-wq/PrismLauncher/actions/runs/46139235573#artifacts), and click **SplashLauncher-macOS-0626cd1-Release.dmg**. GitHub wraps this download in a ZIP. Double-click the ZIP in Finder to extract **SplashLauncher.dmg**.
 
-For a local build, use a recursive Git checkout. GitHub source ZIPs omit submodule contents.
+The first beta build has a red status because its Windows jobs failed. The macOS job produced the disk image listed above. GitHub Actions artifacts can expire, so use the Releases page for published downloads.
 
-## Upstream project
+## Install on macOS
 
-The original Prism Launcher project documentation and credits follow.
+1. In Finder, open **Downloads** and double-click **SplashLauncher.dmg**.
+2. In the disk image window, drag **SplashLauncher** onto the **Applications** shortcut. Wait for the copy to finish.
+3. Eject the SplashLauncher disk image in Finder’s sidebar. Open **Finder → Applications → SplashLauncher**.
+4. If the setup wizard opens, continue to [Create your first player and world](#create-your-first-player-and-world). If macOS blocks the first launch, read the section below.
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/program_info/org.prismlauncher.PrismLauncher.logo-darkmode.svg">
-  <source media="(prefers-color-scheme: light)" srcset="/program_info/org.prismlauncher.PrismLauncher.logo.svg">
-  <img alt="Prism Launcher" src="/program_info/org.prismlauncher.PrismLauncher.logo.svg" width="40%">
-</picture>
-</p>
+## Why macOS may ask before opening
 
-<p align="center">
-  Prism Launcher is a custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once.<br />
-  <br />This is a <b>fork</b> of the MultiMC Launcher and is <b>not</b> endorsed by it.
-</p>
+When you open an app downloaded from the internet, Apple’s **Gatekeeper** checks its signing identity and notarisation. The first SplashLauncher beta, build `0626cd1`, has an **ad hoc signature**. The signature can detect changes to the signed bundle, but it carries no Apple Developer ID identifying its publisher. macOS may therefore say it cannot verify the developer or check the app for malicious software. Being in beta or being based on Prism Launcher does not establish an app’s safety. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-au/102445)
 
-## Installation
+### Check your download
 
-- All downloads and instructions for Prism Launcher can be found on our [Website](https://prismlauncher.org/download).
-- Last build status can be found in the [GitHub Actions](https://github.com/PrismLauncher/PrismLauncher/actions) tab (this also includes the pull requests status).
+For build **`0626cd1`**, the SHA-256 fingerprint of the extracted **SplashLauncher.dmg** is:
 
-<p align="center">
-<a href="https://repology.org/project/prismlauncher/versions">
-    <img src="https://repology.org/badge/vertical-allrepos/prismlauncher.svg?columns=3" alt="Packaging status">
-</a>
-</p>
+```text
+1d3ae52be95f35127cc083c86e9646e12b7412c3255ea64c44a381f4aabc07b9
+```
 
-### Development Builds
+If the disk image is in your Downloads folder, open **Terminal** and run:
 
-Please understand that these builds are not intended for most users. There may be bugs, and other instabilities. You have been warned.
+```sh
+shasum -a 256 "$HOME/Downloads/SplashLauncher.dmg"
+```
 
-There are development builds available through:
+A match confirms that your disk image has the same bytes as this build’s installer. A checksum does not scan for malware. If the value differs for this build, stop and download a fresh copy from this repository. Later builds will have different fingerprints. [Source for this build](https://github.com/Username1253-wq/PrismLauncher/tree/0626cd131f54d48dabbd104c3930961777781a0a)
 
-- [GitHub Actions](https://github.com/PrismLauncher/PrismLauncher/actions) (includes builds from pull requests opened by contributors)
-- [nightly.link](https://prismlauncher.org/nightly) (this will always point only to the latest version of develop)
+### Open a trusted copy for the first time
 
-These have debug information in the binaries, so their file sizes are relatively larger.
+If the warning is about an **unverified developer**, and you trust the source and have checked the file:
 
-Prebuilt Development builds are provided for **Linux**, **Windows** and **macOS**.
+1. Try opening **SplashLauncher** from **Applications** once, then dismiss the warning.
+2. Open **Apple menu  → System Settings → Privacy & Security** and scroll down to **Security**.
+3. Find the message that specifically names **SplashLauncher**. Click **Open Anyway**, authenticate if asked, and confirm **Open**.
+4. On later launches, open SplashLauncher normally from Applications. The approval applies to this app; Gatekeeper stays enabled for other downloads.
 
-On Linux, we also offer our own [Flatpak nightly repository](https://github.com/PrismLauncher/flatpak). Most software centers are able to install it by opening [this link](https://flatpak.prismlauncher.org/prismlauncher-nightly.flatpakref).
+**If macOS says the app “will damage your computer,” reports malware, or says the app is damaged, stop.** Discard that copy and check the download source before continuing. The **Open Anyway** steps above apply to the unidentified-developer warning. [Apple’s explanation of the different alerts](https://support.apple.com/en-au/102445)
 
-## Community & Support
+## Create your first player and world
 
-Feel free to create a GitHub issue if you find a bug or want to suggest a new feature. We have multiple community spaces where other community members can help you:
+1. Open SplashLauncher and follow the setup wizard. If it offers automatic Java management, leave that selected for your first instance.
+2. Choose **Create Local Player**, enter your player name, and finish setup. To add another player later, open **Settings → Accounts → Add Local Player**.
+3. Click **Add Instance**. An *instance* is a separate Minecraft installation with its own worlds, mods and settings. Give it a name, choose a demo-compatible Java Edition release such as **1.21.1**, and confirm.
+4. Select your new instance and click **Launch** while connected to the internet. The first launch needs to download game files, libraries and assets, plus Java if needed.
+5. When Minecraft opens, choose the demo-world option to start playing.
 
-- **Our Discord server:**
+**What a local profile unlocks:** A player name is enough for the Minecraft single-player demo. Full offline play requires Minecraft ownership already verified by the launcher. This beta ships without a Microsoft sign-in client ID, so a fresh installation should expect demo access. A local player profile cannot authenticate to Realms or servers that require a Microsoft account.
 
-[![Prism Launcher Discord server](https://discordapp.com/api/guilds/1031648380885147709/widget.png?style=banner3)](https://prismlauncher.org/discord)
+## Play offline
 
-- **Our Matrix space:**
+While you still have internet, launch the exact instance you plan to use and wait until Minecraft reaches its title screen. Quit the game. Later, select your local player, right-click that same instance and choose **Launch Offline**. The launcher uses the game files already on your Mac. A demo profile continues in demo mode.
 
-[![Prism Launcher Space](https://img.shields.io/matrix/prismlauncher:matrix.org?style=for-the-badge&label=Matrix%20Space&logo=matrix&color=purple)](https://prismlauncher.org/matrix)
+Prepare each Minecraft version or modpack separately. If you change the game version, mod loader or Java runtime, launch online once more before taking it offline.
 
-- **Our Subreddit:**
+## Mods, modpacks and appearance
 
-[![r/PrismLauncher](https://img.shields.io/reddit/subreddit-subscribers/prismlauncher?style=for-the-badge&logo=reddit)](https://prismlauncher.org/reddit)
+- **Add mods:** Create an instance with the Minecraft version and loader your mods require, such as Fabric. Right-click it and choose **Edit → Mods → Download Mods**, then pick compatible mods from Modrinth. Try new combinations in a separate instance so your main world is easy to return to. [Mod installation guide](https://prismlauncher.org/wiki/getting-started/download-mods/)
+- **Install a modpack:** Click **Add Instance**, choose **Modrinth** in the sidebar, select the pack and version, and confirm. If you already have a supported modpack file, choose **Import**. CurseForge integration requires separate API credentials. [Instance and modpack guide](https://prismlauncher.org/wiki/getting-started/create-instance/)
+- **Change the theme:** Open **Settings → Appearance** and choose **Splash Midnight** for the black and navy palette. This changes the launcher interface. In-game textures and colours are controlled by Minecraft resource packs.
 
-## Translations
+## Updates, backups and removal
 
-The translation effort for Prism Launcher is hosted on [Weblate](https://hosted.weblate.org/projects/prismlauncher/launcher/) and information about translating Prism Launcher is available at <https://github.com/PrismLauncher/Translations>.
+**Back up a world.** Quit Minecraft. In SplashLauncher, select the instance and click **Folder**. Copy the entire instance folder to a backup location to preserve the world, mods and settings together. To back up just the worlds, look for the game directory’s `saves` folder inside the instance.
 
-## Building
+**Update the beta.** Back up important worlds, quit SplashLauncher, and download the newer disk image from this fork’s Releases page. Drag the new app into **Applications** and choose **Replace** when Finder asks. Read that release’s notes for any migration steps.
 
-If you want to build Prism Launcher yourself, check the [build instructions](https://prismlauncher.org/wiki/development/build-instructions).
+**Uninstall.** Quit SplashLauncher and move the app from **Applications** to the Bin. Your instances live in the launcher data folder. To find it before uninstalling, use **Folders → Launcher Data**. Keep that folder if you want to return to your worlds later.
 
-## Sponsors & Partners
+## Troubleshooting
 
-We thank all the wonderful backers over at Open Collective! Support Prism Launcher by [becoming a backer](https://opencollective.com/prismlauncher).
+| What you see | What to do |
+| --- | --- |
+| GitHub shows source ZIPs but no installer | Use the macOS build artifact linked under **Download the beta**. Sign in to GitHub if the artifact name appears as plain text. |
+| The download ends in `.dmg.zip` | Double-click it once to extract `SplashLauncher.dmg`, then double-click the disk image. |
+| **Open Anyway** is missing | Try opening the copy in **Applications** first, then return to **Privacy & Security**. A managed school or work Mac may require administrator approval. |
+| Minecraft starts in demo mode | This is the expected result for a new local profile. A player name alone does not verify a Minecraft purchase. |
+| The instance fails while offline | Reconnect and launch that instance normally until you reach the title screen. This lets the launcher finish fetching the files for that version. |
+| A modded instance crashes | Check that each mod matches the Minecraft version and loader. Try a new unmodded instance of the same version, then add mods back in small groups. |
 
-[![OpenCollective Backers](https://opencollective.com/prismlauncher/backers.svg?width=890&limit=1000)](https://opencollective.com/prismlauncher#backers)
+For a beta bug report, include your macOS version, Mac processor, SplashLauncher build, Minecraft version and the steps that reproduce the issue. If Minecraft crashes, include the relevant error lines from the instance console. Remove personal paths, server addresses and account tokens before posting logs. Report SplashLauncher-specific problems to this fork’s maintainer.
 
-Thanks to JetBrains for providing us a few licenses for all their products, as part of their [Open Source program](https://www.jetbrains.com/opensource/).
+## Build from source
 
-<a href="https://jb.gg/OpenSource">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://www.jetbrains.com/company/brand/img/logo_jb_dos_4.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg">
-  <img alt="JetBrains logo" src="https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg" width="40%">
-</picture>
-</a>
+Clone the fork with its submodules so the build system has all required source dependencies:
 
-Thanks to Weblate for hosting our translation efforts.
+```sh
+git clone --branch develop --recurse-submodules https://github.com/Username1253-wq/PrismLauncher.git
+cd PrismLauncher
+```
 
-<a href="https://hosted.weblate.org/engage/prismlauncher/">
-<img src="https://hosted.weblate.org/widgets/prismlauncher/-/open-graph.png" alt="Translation status" width="300" />
-</a>
+For a local build, follow the macOS dependency and CMake instructions in the [upstream build guide](https://prismlauncher.org/wiki/development/build-instructions/). To reproduce the hosted build, use this repository’s [build workflow](.github/workflows/build.yml) and [macOS packaging action](.github/actions/package/macos/action.yml).
 
-Thanks to Netlify for providing us their excellent web services, as part of their [Open Source program](https://www.netlify.com/open-source/).
+## Credits and licence
 
-<a href="https://www.netlify.com"> <img src="https://www.netlify.com/v3/img/components/netlify-color-accent.svg" alt="Deploys by Netlify" /> </a>
+SplashLauncher is an independent community fork. Prism Launcher, Mojang and Microsoft do not endorse this project. Thanks to the Prism Launcher, PolyMC and MultiMC contributors whose work made this launcher possible.
 
-Thanks to the awesome people over at [MacStadium](https://www.macstadium.com/), for providing M1-Macs for development purposes!
-
-<a href="https://www.macstadium.com"><img src="https://uploads-ssl.webflow.com/5ac3c046c82724970fc60918/5c019d917bba312af7553b49_MacStadium-developerlogo.png" alt="Powered by MacStadium" width="300"></a>
-
-## Forking/Redistributing/Custom builds policy
-
-You are free to fork, redistribute and provide custom builds as long as you follow the terms of the [license](LICENSE) (this is a legal responsibility), and if you made code changes rather than just packaging a custom build, please do the following as a basic courtesy:
-
-- Make it clear that your fork is not Prism Launcher and is not endorsed by or affiliated with the Prism Launcher project (<https://prismlauncher.org>).
-- Go through [CMakeLists.txt](CMakeLists.txt) and change Prism Launcher's API keys to your own or set them to empty strings (`""`) to disable them (this way the program will still compile but the functionality requiring those keys will be disabled).
-
-If you have any questions or want any clarification on the above conditions please make an issue and ask us.
-
-If you are just building Prism Launcher for your distribution, please make sure to set the `Launcher_BUILD_PLATFORM` to a slug representing your distribution. Examples are `archlinux`, `fedora` and `nixpkgs`.
-
-Note that if you build this software without removing the provided API keys in [CMakeLists.txt](CMakeLists.txt) you are accepting the following terms and conditions:
-
-- [Microsoft Identity Platform Terms of Use](https://docs.microsoft.com/en-us/legal/microsoft-identity-platform/terms-of-use)
-- [CurseForge 3rd Party API Terms and Conditions](https://support.curseforge.com/en/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions)
-
-If you do not agree with these terms and conditions, then remove the associated API keys from the [CMakeLists.txt](CMakeLists.txt) file by setting them to an empty string (`""`).
-
-## License [![https://github.com/PrismLauncher/PrismLauncher/blob/develop/LICENSE](https://img.shields.io/github/license/PrismLauncher/PrismLauncher?label=License&logo=gnu&color=C4282D)](LICENSE)
-
-All launcher code is available under the GPL-3.0-only license.
-
-The logo and related assets are under the CC BY-SA 4.0 license.
+The launcher code is distributed under **GPL-3.0-only**. The repository includes separate notices for incorporated components and branding assets. [Prism Launcher](https://prismlauncher.org/) · [Licence](LICENSE) · [Third-party notices](COPYING.md) · [Branding licence](program_info/LICENSE)
