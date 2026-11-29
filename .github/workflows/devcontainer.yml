@@ -7,9 +7,11 @@ concurrency:
 on:
   push:
     paths:
+      - ".github/workflows/devcontainer.yml"
       - "Containerfile"
   pull_request:
     paths:
+      - ".github/workflows/devcontainer.yml"
       - "Containerfile"
   workflow_dispatch:
 
