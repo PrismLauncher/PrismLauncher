@@ -911,7 +911,7 @@ void InstanceList::instanceDirContentsChanged(const QString& path)
 void InstanceList::on_InstFolderChanged([[maybe_unused]] const Setting& setting, [[maybe_unused]] const QVariant& value)
 {
     QString instDir = m_globalSettings->get("InstanceDir").toString();
-    QStringList additionalDirs = m_globalSettings->get("AdditionalInstanceDirs").toStringList();
+    const QStringList additionalDirs = Json::toStringList(m_globalSettings->get("AdditionalInstanceDirs").toString());
 
     QStringList newDirs;
     QStringList candidates;
