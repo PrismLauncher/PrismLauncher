@@ -35,6 +35,7 @@
  */
 
 #include "NewInstanceDialog.h"
+#include "Json.h"
 #ifdef Q_OS_WIN
 #include "StringUtils.h"
 #endif
@@ -285,7 +286,8 @@ void NewInstanceDialog::refreshInstDirBox()
 
     auto instDir = APPLICATION->settings()->get("InstanceDir").toString();
     addAccessibleDir(instDir, tr("Default (%1)").arg(instDir));
-    for (const auto& dir : APPLICATION->settings()->get("AdditionalInstanceDirs").toStringList()) {
+    const auto instDirs = Json::toStringList(APPLICATION->settings()->get("AdditionalInstanceDirs").toString());
+    for (const auto& dir : instDirs) {
         addAccessibleDir(dir, {});
     }
 
