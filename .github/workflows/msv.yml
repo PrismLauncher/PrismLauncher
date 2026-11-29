@@ -1,0 +1,75 @@
+# Build against our minimum supported versions of GCC (standin for compilers with early-ish C++23 support) and Qt
+name: Minimum Supported Versions
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/msv.yml"
+  schedule:
+    # Run every Friday
+    - cron: '0 0 * * 5'
+  workflow_call:
+    inputs:
+      build-type:
+        description: Type of build (Debug or Release)
+        type: string
+        default: Debug
+  workflow_dispatch:
+    inputs:
+      build-type:
+        description: Type of build (Debug or Release)
+        type: string
+        default: Debug
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build
+
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    env:
+      # Minimum compiler for C++23
+      CC: gcc-13
+      CXX: g++-13
+
+      MINIMUM_QT_VERSION: 6.8.3
+
+      ARTIFACT_NAME: Linux-MSV
+      BUILD_PLATFORM: official
+      BUILD_TYPE: ${{ inputs.build-type || 'Debug' }}
+      CMAKE_PRESET: ci
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup dependencies
+        id: setup-dependencies
+        uses: $/.github/actions/setup-dependencies
+        with:
+          build-type: ${{ env.BUILD_TYPE }}
+          artifact-name: ${{ env.ARTIFACT_NAME }}
+          qt-version: ${{ env.MINIMUM_QT_VERSION }}
+
+      - name: Configure project
+        run: |
+          cmake --preset "$CMAKE_PRESET" -D Launcher_USE_PCH=OFF -D VCPKG_HOST_TRIPLET="$VCPKG_TRIPLET" -D VCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET"
+
+      - name: Run build
+        run: |
+          cmake --build --preset "$CMAKE_PRESET" --config "$BUILD_TYPE"
+
+      - name: Run tests
+        run: |
+          ctest --preset "$CMAKE_PRESET" --build-config "$BUILD_TYPE"
