@@ -104,8 +104,8 @@ bool LauncherPage::confirmInstanceDirPath(const QString& rawDir, const QString& 
         warning.setInformativeText(
             tr("Do you really want to use this path? "
                "Selecting \"No\" will close this and not alter your instance path."));
-        warning.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-        if (warning.exec() != QMessageBox::Ok)
+        warning.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        if (warning.exec() != QMessageBox::Yes)
             return false;
     } else if (DesktopServices::isFlatpak() && rawDir.startsWith("/run/user")) {
         QMessageBox warning;
@@ -117,8 +117,8 @@ bool LauncherPage::confirmInstanceDirPath(const QString& rawDir, const QString& 
                            "Granting %1 access to it via Flatseal is recommended.")
                             .arg(BuildConfig.LAUNCHER_DISPLAYNAME));
         warning.setInformativeText(tr("Do you want to proceed anyway?"));
-        warning.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-        if (warning.exec() != QMessageBox::Ok)
+        warning.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        if (warning.exec() != QMessageBox::Yes)
             return false;
     }
     return true;
