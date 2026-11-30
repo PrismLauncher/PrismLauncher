@@ -96,6 +96,7 @@ bool LauncherPage::confirmInstanceDirPath(const QString& rawDir, const QString& 
 {
     if (FS::checkProblemticPathJava(QDir(cookedDir))) {
         QMessageBox warning;
+        warning.setIcon(QMessageBox::Warning);
         warning.setText(
             tr("You're trying to specify an instance folder which\'s path "
                "contains at least one \'!\'. "
@@ -109,6 +110,7 @@ bool LauncherPage::confirmInstanceDirPath(const QString& rawDir, const QString& 
             return false;
     } else if (DesktopServices::isFlatpak() && rawDir.startsWith("/run/user")) {
         QMessageBox warning;
+        warning.setIcon(QMessageBox::Warning);
         warning.setText(tr("You're trying to specify an instance folder "
                            "which was granted temporarily via Flatpak.\n"
                            "This is known to cause problems. "
