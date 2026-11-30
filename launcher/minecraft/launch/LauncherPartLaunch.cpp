@@ -74,7 +74,7 @@ void LauncherPartLaunch::executeTask()
     if (jarPath.isEmpty()) {
         const char* reason = QT_TR_NOOP("Launcher library could not be found. Please check your installation.");
         emit logLine(tr(reason), MessageLevel::Fatal);
-        emitFailed(tr(reason));
+        emitFailed(reason);
         return;
     }
 
@@ -86,7 +86,7 @@ void LauncherPartLaunch::executeTask()
         if (legacyJarPath.isEmpty()) {
             const char* reason = QT_TR_NOOP("Legacy launcher library could not be found. Please check your installation.");
             emit logLine(tr(reason), MessageLevel::Fatal);
-            emitFailed(tr(reason));
+            emitFailed(reason);
             return;
         }
     }
@@ -137,8 +137,8 @@ void LauncherPartLaunch::executeTask()
         auto realWrapperCommand = QStandardPaths::findExecutable(wrapperCommand);
         if (realWrapperCommand.isEmpty()) {
             const char* reason = QT_TR_NOOP("The wrapper command \"%1\" couldn't be found.");
-            emit logLine(QString(reason).arg(wrapperCommand), MessageLevel::Fatal);
-            emitFailed(tr(reason).arg(wrapperCommand));
+            emit logLine(tr(reason).arg(wrapperCommand), MessageLevel::Fatal);
+            emitFailed(QString(reason).arg(wrapperCommand));
             return;
         }
         emit logLine("Wrapper command is:\n" + wrapperCommandStr + "\n\n", MessageLevel::Launcher);
@@ -164,15 +164,15 @@ void LauncherPartLaunch::on_state(LoggedProcess::State state)
         case LoggedProcess::FailedToStart: {
             //: Error message displayed if instace can't start
             const char* reason = QT_TR_NOOP("Could not launch Minecraft: %1");
-            emit logLine(QString(reason).arg(m_process.errorString()), MessageLevel::Fatal);
-            emitFailed(tr(reason).arg(m_process.errorString()));
+            emit logLine(tr(reason).arg(m_process.errorString()), MessageLevel::Fatal);
+            emitFailed(QString(reason).arg(m_process.errorString()));
             return;
         }
         case LoggedProcess::Aborted:
         case LoggedProcess::Crashed: {
             m_parent->setPid(-1);
             m_parent->instance()->setMinecraftRunning(false);
-            emitFailed(tr("Game crashed."));
+            emitFailed("Game crashed.");
             return;
         }
         case LoggedProcess::Finished: {
@@ -186,7 +186,7 @@ void LauncherPartLaunch::on_state(LoggedProcess::State state)
             // if the exit code wasn't 0, report this as a crash
             auto exitCode = m_process.exitCode();
             if (exitCode != 0) {
-                emitFailed(tr("Game crashed."));
+                emitFailed("Game crashed.");
                 return;
             }
             // FIXME: make this work again
