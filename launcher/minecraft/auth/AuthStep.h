@@ -10,14 +10,13 @@
  * Used by the getStateMessage function to determine what the status message should be.
  */
 enum class AccountTaskState {
-    STATE_CREATED,
-    STATE_WORKING,
-    STATE_SUCCEEDED,
-    STATE_DISABLED,     //!< MSA Client ID has changed. Tell user to reloginn
-    STATE_FAILED_SOFT,  //!< soft failure. authentication went through partially
-    STATE_FAILED_HARD,  //!< hard failure. main tokens are invalid
-    STATE_FAILED_GONE,  //!< hard failure. main tokens are invalid, and the account no longer exists
-    STATE_OFFLINE       //!< soft failure. authentication failed in the first step in a 'soft' way
+    WORKING,
+    SUCCEEDED,
+    FAILED_UNUSABLE_TOKEN,  // client ID changed or we're missing refresh token
+    FAILED_ERROR,
+    // errors below allow launching offline
+    FAILED_NETWORK_ERROR,
+    FAILED_SERVER_ERROR
 };
 
 class AuthStep : public QObject {
@@ -25,6 +24,8 @@ class AuthStep : public QObject {
 
    public:
     using Ptr = shared_qobject_ptr<AuthStep>;
+
+    static AccountTaskState stateFromError(QNetworkReply::NetworkError error);
 
     explicit AuthStep(AccountData* data) : QObject(nullptr), m_data(data) {};
     virtual ~AuthStep() noexcept = default;
