@@ -48,6 +48,12 @@ void EntitlementsStep::perform()
 void EntitlementsStep::onRequestDone(QByteArray* response)
 {
     qCDebug(authCredentials()) << *response;
+    if (m_request->error() != QNetworkReply::NoError) {
+        qWarning() << "Could not get entitlements:" << m_request->errorString();
+        m_data->networkError = m_request->error();
+        emit finished(stateFromError(m_request->error()), tr("Could not get entitlements: %1").arg(m_request->errorString()));
+        return;
+    }
 
     // TODO: check presence of same entitlementsRequestId?
     // TODO: validate JWTs?
