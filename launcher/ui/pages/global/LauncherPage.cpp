@@ -96,29 +96,23 @@ bool LauncherPage::confirmInstanceDirPath(const QString& rawDir, const QString& 
 {
     if (FS::checkProblemticPathJava(QDir(cookedDir))) {
         QMessageBox warning;
+        warning.setIcon(QMessageBox::Warning);
         warning.setText(
-            tr("You're trying to specify an instance folder which\'s path "
-               "contains at least one \'!\'. "
-               "Java is known to cause problems if that is the case, your "
-               "instances (probably) won't start!"));
-        warning.setInformativeText(
-            tr("Do you really want to use this path? "
-               "Selecting \"No\" will close this and not alter your instance path."));
-        warning.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-        if (warning.exec() != QMessageBox::Ok)
+            tr("The selected folder contains an exclamation mark ('!') in its path. "
+               "Using this path may cause errors and game crashes due to incorrect handling by Java."));
+        warning.setInformativeText(tr("Do you want to use this folder anyway?"));
+        warning.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        if (warning.exec() != QMessageBox::Yes)
             return false;
     } else if (DesktopServices::isFlatpak() && rawDir.startsWith("/run/user")) {
         QMessageBox warning;
-        warning.setText(tr("You're trying to specify an instance folder "
-                           "which was granted temporarily via Flatpak.\n"
-                           "This is known to cause problems. "
-                           "After a restart the launcher might break, "
-                           "because it will no longer have access to that directory.\n\n"
-                           "Granting %1 access to it via Flatseal is recommended.")
+        warning.setIcon(QMessageBox::Warning);
+        warning.setText(tr("Access to the selected folder was granted temporarily via Flatpak and will be lost upon restarting %1.\n"
+                           "Grant access to the folder via Flatseal to keep using it after restart")
                             .arg(BuildConfig.LAUNCHER_DISPLAYNAME));
-        warning.setInformativeText(tr("Do you want to proceed anyway?"));
-        warning.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
-        if (warning.exec() != QMessageBox::Ok)
+        warning.setInformativeText(tr("Do you want to use this folder anyway?"));
+        warning.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        if (warning.exec() != QMessageBox::Yes)
             return false;
     }
     return true;
