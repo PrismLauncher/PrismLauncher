@@ -659,7 +659,7 @@ It is most likely you will need to change the path - please refer to the mod's w
            <item>
             <widget class="QGroupBox" name="legacySettingsGroupBox">
              <property name="title">
-              <string>&amp;Legacy Tweaks</string>
+              <string>&amp;Legacy Versions</string>
              </property>
              <property name="checkable">
               <bool>false</bool>
@@ -766,7 +766,7 @@ It is most likely you will need to change the path - please refer to the mod's w
                 </property>
                </widget>
               </item>
-              
+
               <item row="8" column="0">
                <spacer name="verticalSpacer_7">
                 <property name="orientation">
@@ -1008,7 +1008,7 @@ It is most likely you will need to change the path - please refer to the mod's w
   <tabstop>lineEditOpenALPath</tabstop>
   <tabstop>useNativeSDLCheck</tabstop>
   <tabstop>lineEditSDLPath</tabstop>
-  
+
   <tabstop>enableFeralGamemodeCheck</tabstop>
   <tabstop>enableMangoHud</tabstop>
   <tabstop>useDiscreteGpuCheck</tabstop>
