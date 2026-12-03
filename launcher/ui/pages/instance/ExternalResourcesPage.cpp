@@ -131,7 +131,6 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     m_ui->treeView->header()->resizeSection(0, 0);
 
     m_model->loadColumns(m_ui->treeView);
-    connect(m_ui->treeView->header(), &QHeaderView::sectionResized, this, [this] { m_model->saveColumns(m_ui->treeView); });
     connect(m_ui->filterEdit, &QLineEdit::textChanged, this, &ExternalResourcesPage::filterTextChanged);
     updateActions();
 }
@@ -189,6 +188,12 @@ void ExternalResourcesPage::filterTextChanged(const QString& newContents)
     m_viewFilter = newContents;
     m_filterModel->setFilterRegularExpression(m_viewFilter);
     updateCounts();
+}
+
+bool ExternalResourcesPage::apply()
+{
+    m_model->saveColumns(m_ui->treeView);
+    return true;
 }
 
 bool ExternalResourcesPage::shouldDisplay() const
