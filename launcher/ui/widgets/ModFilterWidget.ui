@@ -207,17 +207,17 @@
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
-           <widget class="QCheckBox" name="showAllVersions">
-            <property name="text">
-             <string>Show all versions</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="CheckComboBox" name="versions"/>
           </item>
           <item>
            <widget class="QComboBox" name="version"/>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="showAllVersions">
+            <property name="text">
+             <string>Allow selecting non-release versions</string>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
