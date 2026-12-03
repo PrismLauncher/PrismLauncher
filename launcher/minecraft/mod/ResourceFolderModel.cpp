@@ -717,7 +717,16 @@ void ResourceFolderModel::saveColumns(QTreeView* tree)
             sizes[name] = tree->header()->sectionSize(i);
         }
     }
+
     m_instance->settings()->set(sizesSettingName, Json::fromMap(sizes));
+
+    const auto sortSettingName = QString("UI/%1_Page/SortColumn").arg(id());
+    if (tree->isSortingEnabled()) {
+        const char chevron = tree->header()->sortIndicatorOrder() == Qt::AscendingOrder ? '^' : 'v';
+        m_instance->settings()->set(sortSettingName, m_columnNames[tree->header()->sortIndicatorSection()] + " " + chevron);
+    } else {
+        m_instance->settings()->reset(sortSettingName);
+    }
 }
 
 void ResourceFolderModel::loadColumns(QTreeView* tree)
@@ -785,6 +794,25 @@ void ResourceFolderModel::loadColumns(QTreeView* tree)
             tree->header()->resizeSection(i, size);
         }
     }
+
+    const auto sortSettingName = QString("UI/%1_Page/SortColumn").arg(id());
+    const auto sort = m_instance->settings()->getOrRegisterSetting(sortSettingName)->get().toString();
+    if (!sort.isEmpty()) {
+        Qt::SortOrder order = Qt::AscendingOrder;
+        QString columnName = sort;
+        if (sort.endsWith(" ^")) {
+            order = Qt::AscendingOrder;
+            columnName.chop(2);
+        } else if (sort.endsWith(" v")) {
+            order = Qt::DescendingOrder;
+            columnName.chop(2);
+        }
+
+        if (const auto columnIdx = m_columnNames.indexOf(columnName); columnIdx != -1) {
+            tree->sortByColumn(static_cast<int>(columnIdx), order);
+        }
+    }
+
     tree->header()->blockSignals(false);
 }
 
@@ -1046,7 +1074,7 @@ QList<Resource*> ResourceFolderModel::allResources()
 {
     QList<Resource*> result;
     result.reserve(m_resources.size());
-    for (const Resource ::Ptr& resource : m_resources) {
+    for (const Resource::Ptr& resource : m_resources) {
         result.append((resource.get()));
     }
     return result;
