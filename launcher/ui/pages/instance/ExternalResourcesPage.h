@@ -68,6 +68,7 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
 
    private:
     void updateCounts();
+    void resizeEnabledColumn();
 
    protected:
     MinecraftInstance* m_instance = nullptr;
