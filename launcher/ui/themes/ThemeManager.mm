@@ -19,48 +19,68 @@
 #include "ThemeManager.h"
 
 #include <AppKit/AppKit.h>
+#include <QWidget>
 
-void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color)
-{
-    if (windowId == 0) {
+#include "SystemTheme.h"
+#include "rainbow.h"
+
+void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color) {
+    NSView* content = reinterpret_cast<NSView*>(windowId);
+    NSWindow* window = content.window;
+    const auto* widget = QWidget::find(windowId);
+    // Leave AppKit panels and untitled Qt windows alone (see #6441).
+    if (!widget || !widget->isWindow() || (window.styleMask & NSWindowStyleMaskTitled) == 0) {
         return;
     }
 
-    NSView* view = (NSView*)windowId;
-    NSWindow* window = [view window];
-    // Only apply effects to windows with a title bar, else child dialogs that aren't meant to have one (like AppKit) break
-    // https://github.com/PrismLauncher/PrismLauncher/issues/6441
-    if ((window.styleMask & NSWindowStyleMaskTitled) == 0) {
-        return;
+    NSAppearance* appearance = nil;
+    NSColor* background = NSColor.windowBackgroundColor;
+    if (color.isValid()) {
+        const bool preferLightText = Rainbow::contrastRatio(color, Qt::white) > Rainbow::contrastRatio(color, Qt::black);
+        appearance = [NSAppearance appearanceNamed:preferLightText ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+        background = [NSColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
     }
+
     window.titlebarAppearsTransparent = YES;
-    window.backgroundColor = [NSColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
+    window.backgroundColor = background;
 
+    // Use the button's window because AppKit moves the titlebar to a separate window in full screen.
+    NSButton* closeButton = [window standardWindowButton:NSWindowCloseButton];
+    NSView* commonAncestor = [closeButton.window.contentView ancestorSharedWithView:closeButton];
+    for (NSView* view = closeButton.superview; view.superview; view = view.superview) {
+        if (view.superview == commonAncestor) {
+            view.appearance = appearance;
+            break;
+        }
+    }
 }
 
-void ThemeManager::setTitlebarColorOfAllWindowsOnMac(const QColor& color)
-{
-    NSArray<NSWindow*>* windows = [NSApp windows];
-    for (NSWindow* window : windows) {
-        setTitlebarColorOnMac((WId)window.contentView, color);
+void ThemeManager::setTitlebarColorOfAllWindowsOnMac(ITheme& theme, const QColor& color) {
+    const QString themeId = theme.id();
+    const bool isSystemStyleName = themeId == "system" || themeId.compare("macos", Qt::CaseInsensitive) == 0;
+    const bool followsSystem = isSystemStyleName && dynamic_cast<const SystemTheme*>(&theme);
+    // An unspecified color lets AppKit resolve the system background as the appearance changes.
+    const QColor titlebarColor = followsSystem ? QColor() : color;
+
+    stopSettingNewWindowColorsOnMac();
+    for (NSWindow* window in NSApp.windows) {
+        setTitlebarColorOnMac(reinterpret_cast<WId>(window.contentView), titlebarColor);
     }
 
     // We want to change the titlebar color of newly opened windows as well.
     // There's no notification for when a new window is opened, but we can set the color when a window switches
     // from occluded to visible, which also fires on open.
     NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
-    stopSettingNewWindowColorsOnMac();
     m_windowTitlebarObserver = [center addObserverForName:NSWindowDidChangeOcclusionStateNotification
                                                    object:nil
                                                     queue:[NSOperationQueue mainQueue]
                                                usingBlock:^(NSNotification* notification) {
-                                                   NSWindow* window = notification.object;
-                                                   setTitlebarColorOnMac((WId)window.contentView, color);
+                                                 NSWindow* window = notification.object;
+                                                 setTitlebarColorOnMac(reinterpret_cast<WId>(window.contentView), titlebarColor);
                                                }];
 }
 
-void ThemeManager::stopSettingNewWindowColorsOnMac()
-{
+void ThemeManager::stopSettingNewWindowColorsOnMac() {
     if (m_windowTitlebarObserver) {
         NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
         [center removeObserver:m_windowTitlebarObserver];
