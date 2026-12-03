@@ -27,6 +27,8 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
     QString id() const override = 0;
     QString helpPage() const override = 0;
 
+    bool apply() override;
+
     bool shouldDisplay() const override = 0;
     QString extraHeaderInfoString();
 
