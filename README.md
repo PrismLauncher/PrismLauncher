@@ -4,20 +4,21 @@
 
 # SplashLauncher
 
-**Public beta · macOS only · Minecraft: Java Edition**
+**Public beta · macOS and Linux only · Minecraft: Java Edition**
 
 SplashLauncher is an independent fork of [Prism Launcher](https://prismlauncher.org/). It gives you a black-and-dark-blue launcher, separate installations for different Minecraft versions and modpacks, and a **Create Local Player** option on first launch. You can try a single-player demo without signing in to Microsoft.
 
-**[Download for Mac](https://github.com/Username1253-wq/PrismLauncher/releases)** · [Install](#install-on-macos) · [First launch and macOS security](#why-macos-may-ask-before-opening) · [Play offline](#play-offline) · [Troubleshooting](#troubleshooting)
+[Website](https://splashlauncher.ochrebatch.chatgpt.site/) · [Install on macOS](#install-on-macos) · [Install on Linux](#install-on-linux) · [Play offline](#play-offline) · [Troubleshooting](#troubleshooting)
 
 ## Download the beta
 
-The macOS app contains both **Apple silicon** and **Intel** executables. The same download works for either processor architecture. macOS is the only supported platform for this beta.
+| Platform | Download | Which file to choose |
+| --- | --- | --- |
+| macOS · Apple silicon or Intel | [Download SplashLauncher.dmg](https://github.com/Username1253-wq/SplashLauncher/releases/download/v0.1.0/SplashLauncher.dmg) | The same universal disk image works on both. |
+| Linux · Intel or AMD 64-bit | [Linux build artifacts](https://github.com/Username1253-wq/SplashLauncher/actions/runs/46139235573#artifacts) | Choose the artifact ending in `x86_64.AppImage`. |
+| Linux · ARM64 | [Linux build artifacts](https://github.com/Username1253-wq/SplashLauncher/actions/runs/46139235573#artifacts) | Choose the artifact ending in `aarch64.AppImage`. |
 
-- **From a release:** Open [SplashLauncher Releases](https://github.com/Username1253-wq/PrismLauncher/releases), expand **Assets** under the beta you want, and download the file ending in `.dmg`. The **Source code** ZIP is for people who want to build the launcher themselves.
-- **From the first beta build:** Sign in to GitHub, open [the build’s Artifacts section](https://github.com/Username1253-wq/PrismLauncher/actions/runs/46139235573#artifacts), and click **SplashLauncher-macOS-0626cd1-Release.dmg**. GitHub wraps this download in a ZIP. Double-click the ZIP in Finder to extract **SplashLauncher.dmg**.
-
-The first beta build has a red status because its Windows jobs failed. The macOS job produced the disk image listed above. GitHub Actions artifacts can expire, so use the Releases page for published downloads.
+The public beta currently supports macOS and Linux only. On Linux, sign in to GitHub to download the artifact as a ZIP. Use the entry ending in `.AppImage`; the separate `.zsync` file is update metadata. If an artifact has expired, check the [release assets](https://github.com/Username1253-wq/SplashLauncher/releases) or a [newer build](https://github.com/Username1253-wq/SplashLauncher/actions/workflows/build.yml).
 
 ## Install on macOS
 
@@ -25,6 +26,19 @@ The first beta build has a red status because its Windows jobs failed. The macOS
 2. In the disk image window, drag **SplashLauncher** onto the **Applications** shortcut. Wait for the copy to finish.
 3. Eject the SplashLauncher disk image in Finder’s sidebar. Open **Finder → Applications → SplashLauncher**.
 4. If the setup wizard opens, continue to [Create your first player and world](#create-your-first-player-and-world). If macOS blocks the first launch, read the section below.
+
+## Install on Linux
+
+1. Run `uname -m` in a terminal. Match the result (`x86_64` or `aarch64`) to the AppImage in the download table.
+2. Extract the downloaded ZIP and move the `.AppImage` file to a folder where you want to keep it.
+3. Right-click the AppImage, open **Properties → Permissions** and allow it to run as a program. Double-click it to open SplashLauncher. If your file manager lacks that option, rename the file to `SplashLauncher.AppImage`, open a terminal in that folder and run:
+
+   ```sh
+   chmod +x ./SplashLauncher.AppImage
+   ./SplashLauncher.AppImage
+   ```
+
+4. Continue to [Create your first player and world](#create-your-first-player-and-world).
 
 ## Why macOS may ask before opening
 
@@ -44,7 +58,7 @@ If the disk image is in your Downloads folder, open **Terminal** and run:
 shasum -a 256 "$HOME/Downloads/SplashLauncher.dmg"
 ```
 
-A match confirms that your disk image has the same bytes as this build’s installer. A checksum does not scan for malware. If the value differs for this build, stop and download a fresh copy from this repository. Later builds will have different fingerprints. [Source for this build](https://github.com/Username1253-wq/PrismLauncher/tree/0626cd131f54d48dabbd104c3930961777781a0a)
+A match confirms that your disk image has the same bytes as this build’s installer. A checksum does not scan for malware. If the value differs for this build, stop and download a fresh copy from this repository. Later builds will have different fingerprints. [Source for this build](https://github.com/Username1253-wq/SplashLauncher/tree/0626cd131f54d48dabbd104c3930961777781a0a)
 
 ### Open a trusted copy for the first time
 
@@ -65,11 +79,11 @@ If the warning is about an **unverified developer**, and you trust the source an
 4. Select your new instance and click **Launch** while connected to the internet. The first launch needs to download game files, libraries and assets, plus Java if needed.
 5. When Minecraft opens, choose the demo-world option to start playing.
 
-**What a local profile unlocks:** A player name is enough for the Minecraft single-player demo. Full offline play requires Minecraft ownership already verified by the launcher. This beta ships without a Microsoft sign-in client ID, so a fresh installation should expect demo access. A local player profile cannot authenticate to Realms or servers that require a Microsoft account.
+**What a local profile unlocks:** A player name is enough for the Minecraft single-player demo. Full offline play requires Minecraft ownership already verified by the launcher. The first beta build (`0626cd1`) ships without a Microsoft sign-in client ID, so a fresh installation should expect demo access. A local player profile cannot authenticate to Realms or servers that require a Microsoft account.
 
 ## Play offline
 
-While you still have internet, launch the exact instance you plan to use and wait until Minecraft reaches its title screen. Quit the game. Later, select your local player, right-click that same instance and choose **Launch Offline**. The launcher uses the game files already on your Mac. A demo profile continues in demo mode.
+While you still have internet, launch the exact instance you plan to use and wait until Minecraft reaches its title screen. Quit the game. Later, select your local player, right-click that same instance and choose **Launch Offline**. The launcher uses the game files already on your computer. A demo profile continues in demo mode.
 
 Prepare each Minecraft version or modpack separately. If you change the game version, mod loader or Java runtime, launch online once more before taking it offline.
 
@@ -83,33 +97,34 @@ Prepare each Minecraft version or modpack separately. If you change the game ver
 
 **Back up a world.** Quit Minecraft. In SplashLauncher, select the instance and click **Folder**. Copy the entire instance folder to a backup location to preserve the world, mods and settings together. To back up just the worlds, look for the game directory’s `saves` folder inside the instance.
 
-**Update the beta.** Back up important worlds, quit SplashLauncher, and download the newer disk image from this fork’s Releases page. Drag the new app into **Applications** and choose **Replace** when Finder asks. Read that release’s notes for any migration steps.
+**Update the beta.** Back up your worlds and quit SplashLauncher. On macOS, drag the new app into **Applications** and choose **Replace**. On Linux, download the new AppImage for your architecture and make it executable as above. Open the new version and check your instances before removing the old AppImage.
 
-**Uninstall.** Quit SplashLauncher and move the app from **Applications** to the Bin. Your instances live in the launcher data folder. To find it before uninstalling, use **Folders → Launcher Data**. Keep that folder if you want to return to your worlds later.
+**Uninstall.** Use **Folders → Launcher Data** to locate your worlds and instances before quitting. On macOS, move SplashLauncher from **Applications** to the Bin. On Linux, remove the AppImage. Keep the launcher data folder to preserve your worlds.
 
 ## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
-| GitHub shows source ZIPs but no installer | Use the macOS build artifact linked under **Download the beta**. Sign in to GitHub if the artifact name appears as plain text. |
+| GitHub shows source ZIPs but no installer | Choose the link for your platform under **Download the beta**. Sign in to GitHub if the artifact name appears as plain text. |
 | The download ends in `.dmg.zip` | Double-click it once to extract `SplashLauncher.dmg`, then double-click the disk image. |
 | **Open Anyway** is missing | Try opening the copy in **Applications** first, then return to **Privacy & Security**. A managed school or work Mac may require administrator approval. |
+| Linux reports “Permission denied” or “Exec format error” | Check execute permission and compare `uname -m` with the AppImage filename. |
 | Minecraft starts in demo mode | This is the expected result for a new local profile. A player name alone does not verify a Minecraft purchase. |
 | The instance fails while offline | Reconnect and launch that instance normally until you reach the title screen. This lets the launcher finish fetching the files for that version. |
 | A modded instance crashes | Check that each mod matches the Minecraft version and loader. Try a new unmodded instance of the same version, then add mods back in small groups. |
 
-For a beta bug report, include your macOS version, Mac processor, SplashLauncher build, Minecraft version and the steps that reproduce the issue. If Minecraft crashes, include the relevant error lines from the instance console. Remove personal paths, server addresses and account tokens before posting logs. Report SplashLauncher-specific problems to this fork’s maintainer.
+For a beta bug report, include your macOS version or Linux distribution, processor architecture, SplashLauncher build, Minecraft version and the steps that reproduce the issue. If Minecraft crashes, include the relevant error lines from the instance console. Remove personal paths, server addresses and account tokens before posting logs. Report SplashLauncher-specific problems to this fork’s maintainer.
 
 ## Build from source
 
 Clone the fork with its submodules so the build system has all required source dependencies:
 
 ```sh
-git clone --branch develop --recurse-submodules https://github.com/Username1253-wq/PrismLauncher.git
-cd PrismLauncher
+git clone --branch develop --recurse-submodules https://github.com/Username1253-wq/SplashLauncher.git
+cd SplashLauncher
 ```
 
-For a local build, follow the macOS dependency and CMake instructions in the [upstream build guide](https://prismlauncher.org/wiki/development/build-instructions/). To reproduce the hosted build, use this repository’s [build workflow](.github/workflows/build.yml) and [macOS packaging action](.github/actions/package/macos/action.yml).
+For a local build, follow the dependency and CMake instructions in the [upstream build guide](https://prismlauncher.org/wiki/development/build-instructions/). To reproduce the hosted build, use this repository’s [build workflow](.github/workflows/build.yml) and the packaging action for [macOS](.github/actions/package/macos/action.yml) or [Linux](.github/actions/package/linux/action.yml).
 
 ## Credits and licence
 
