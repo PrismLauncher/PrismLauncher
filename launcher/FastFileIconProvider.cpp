@@ -19,6 +19,7 @@
 #include "FastFileIconProvider.h"
 
 #include <QApplication>
+#include <QFileInfo>
 #include <QStyle>
 
 QIcon FastFileIconProvider::icon(const QFileInfo& info) const
