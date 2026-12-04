@@ -16,7 +16,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/artifact-signing-action@v2.0.0'
         - 'azure/login@v3.1.0'
-        - 'hendrikmuhs/ccache-action@v1.2.23'
+        - 'hendrikmuhs/ccache-action@v1.2.27'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
         - 'msys2/setup-msys2@v2.34.0'
@@ -29,7 +29,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-python@v7.1.0'
         - 'github/codeql-action@v4.39.5'
-        - 'hendrikmuhs/ccache-action@v1.2.23'
+        - 'hendrikmuhs/ccache-action@v1.2.27'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
         - 'msys2/setup-msys2@v2.34.0'
@@ -177,9 +177,9 @@ dependencies:
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
-    'hendrikmuhs/ccache-action@v1.2.23':
-        ref: 'v1.2.23'
-        commit: 'sha1-d62db5f07c26379fc4b4e0916f098a92573c3b03'
+    'hendrikmuhs/ccache-action@v1.2.27':
+        ref: 'v1.2.27'
+        commit: 'sha1-c8eb9d11a6190c4bad1cf7dbe822b648672895ae'
         owner_id: 7126422
         repo_id: 319035161
     'ilammy/msvc-dev-cmd@v1.13.0':
