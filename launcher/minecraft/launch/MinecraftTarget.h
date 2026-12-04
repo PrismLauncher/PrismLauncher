@@ -21,7 +21,7 @@
 
 struct MinecraftTarget {
     QString address;
-    quint16 port;
+    std::optional<quint16> port;
 
     QString world;
     static MinecraftTarget parse(const QString& fullAddress, bool useWorld);
