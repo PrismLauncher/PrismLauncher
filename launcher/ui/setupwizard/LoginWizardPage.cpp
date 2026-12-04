@@ -1,6 +1,7 @@
 #include "LoginWizardPage.h"
 #include "minecraft/auth/AccountList.h"
 #include "ui/dialogs/MSALoginDialog.h"
+#include "ui/dialogs/ElyByLoginDialog.h"
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
 #include "ui_LoginWizardPage.h"
 
@@ -9,7 +10,6 @@
 LoginWizardPage::LoginWizardPage(QWidget* parent) : BaseWizardPage(parent), ui(new Ui::LoginWizardPage)
 {
     ui->setupUi(this);
-    ui->pushButton->setVisible(APPLICATION->capabilities().testFlag(Application::SupportsMSA));
 }
 
 LoginWizardPage::~LoginWizardPage()
@@ -35,6 +35,11 @@ void LoginWizardPage::on_pushButton_clicked()
     auto account = MSALoginDialog::newAccount(nullptr);
     wizard()->show();
     finishWithAccount(account);
+}
+
+void LoginWizardPage::on_elyByButton_clicked()
+{
+    finishWithAccount(ElyByLoginDialog::newLocalPlayer(this));
 }
 
 void LoginWizardPage::on_localPlayerButton_clicked()

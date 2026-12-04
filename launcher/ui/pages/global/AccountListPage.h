@@ -70,7 +70,9 @@ class AccountListPage : public QMainWindow, public BasePage {
 
    public slots:
     void on_actionAddMicrosoft_triggered();
+    void on_actionAddElyBy_triggered();
     void on_actionAddOffline_triggered();
+
     void on_actionRemove_triggered();
     void on_actionRefresh_triggered();
     void on_actionSetDefault_triggered();
@@ -88,6 +90,7 @@ class AccountListPage : public QMainWindow, public BasePage {
     void ShowContextMenu(const QPoint& pos);
 
    private:
+    void addPlayer(const MinecraftAccountPtr& account);
     void changeEvent(QEvent* event) override;
     QMenu* createPopupMenu() override;
     AccountList* m_accounts;

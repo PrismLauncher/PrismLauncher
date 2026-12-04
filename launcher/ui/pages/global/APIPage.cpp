@@ -163,7 +163,7 @@ void APIPage::applySettings()
     s->set("PastebinType", ui->pasteTypeComboBox->currentData().toInt());
     s->set("PastebinCustomAPIBase", ui->baseURLEntry->text());
 
-    QString msaClientID = ui->msaClientID->text();
+    QString msaClientID = ui->msaClientID->text().trimmed();
     s->set("MSAClientIDOverride", msaClientID);
     QUrl metaURL(ui->metaURL->text());
     QUrl resourceURL(ui->resourceURL->text());

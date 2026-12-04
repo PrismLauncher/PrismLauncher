@@ -89,6 +89,16 @@ MinecraftAccountPtr MinecraftAccount::createOffline(const QString& username)
     return account;
 }
 
+MinecraftAccountPtr MinecraftAccount::createElyByLocalPlayer(const QString& username, const QUuid& providerId)
+{
+    auto account = createOffline(username);
+    account->data.yggdrasilToken.extra["elyByProfileId"] = providerId.toString(QUuid::Id128);
+    // A provider-scoped UUID keeps local saves stable across Ely.by renames and distinct from Microsoft profiles.
+    static const QUuid elyByNamespace(QStringLiteral("{be2cdf77-dba9-4d01-bd41-f14b236ee335}"));
+    account->data.minecraftProfile.id = QUuid::createUuidV5(elyByNamespace, providerId.toRfc4122()).toString(QUuid::Id128);
+    return account;
+}
+
 QJsonObject MinecraftAccount::saveToJson() const
 {
     return data.saveState();

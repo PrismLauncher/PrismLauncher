@@ -47,6 +47,7 @@
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/MSALoginDialog.h"
+#include "ui/dialogs/ElyByLoginDialog.h"
 
 #include "Application.h"
 
@@ -81,11 +82,6 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
 
     updateButtonStates();
 
-    // Xbox authentication won't work without a client identifier, so disable the button if it is missing
-    if (~APPLICATION->capabilities() & Application::SupportsMSA) {
-        ui->actionAddMicrosoft->setVisible(false);
-        ui->actionAddMicrosoft->setToolTip(tr("No Microsoft Authentication client ID was set."));
-    }
 }
 
 AccountListPage::~AccountListPage()
@@ -127,7 +123,16 @@ void AccountListPage::listChanged()
 
 void AccountListPage::on_actionAddMicrosoft_triggered()
 {
-    auto account = MSALoginDialog::newAccount(this);
+    addPlayer(MSALoginDialog::newAccount(this));
+}
+
+void AccountListPage::on_actionAddElyBy_triggered()
+{
+    addPlayer(ElyByLoginDialog::newLocalPlayer(this));
+}
+
+void AccountListPage::addPlayer(const MinecraftAccountPtr& account)
+{
     if (account) {
         m_accounts->addAccount(account);
         if (m_accounts->count() == 1) {
@@ -138,12 +143,7 @@ void AccountListPage::on_actionAddMicrosoft_triggered()
 
 void AccountListPage::on_actionAddOffline_triggered()
 {
-    if (const auto account = ChooseOfflineNameDialog::newLocalPlayer(this)) {
-        m_accounts->addAccount(account);
-        if (m_accounts->count() == 1) {
-            m_accounts->setDefaultAccount(account);
-        }
-    }
+    addPlayer(ChooseOfflineNameDialog::newLocalPlayer(this));
 }
 
 void AccountListPage::on_actionRemove_triggered()

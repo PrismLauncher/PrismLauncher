@@ -102,7 +102,7 @@ runs:
         mv "$INSTALL_APPIMAGE_DIR"/{sharun,AppRun}
         ls -la "$INSTALL_APPIMAGE_DIR"
 
-        if [[ "${{ github.ref_type }}" == "tag" ]]; then
+        if [[ "$GITHUB_REF_TYPE" == tag || "$GITHUB_REF_NAME" == release/v0.1.1 ]]; then
           APPIMAGE_DEST="SplashLauncher-Linux-$APPIMAGE_ARCH.AppImage"
         else
           APPIMAGE_DEST="SplashLauncher-Linux-$VERSION-${{ inputs.build-type }}-$APPIMAGE_ARCH.AppImage"

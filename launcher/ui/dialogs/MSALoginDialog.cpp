@@ -46,6 +46,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QColor>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
 #include <QSize>
@@ -246,6 +247,12 @@ void MSALoginDialog::onAuthFlowStatus(QString status)
 // Public interface
 MinecraftAccountPtr MSALoginDialog::newAccount(QWidget* parent)
 {
+    if (APPLICATION->getMSAClientID().trimmed().isEmpty()) {
+        QMessageBox::information(parent, tr("Microsoft sign-in"),
+                                 tr("This build needs SplashLauncher’s Microsoft application ID. "
+                                    "The maintainer can add it in Settings → APIs → API Keys → Microsoft Authentication."));
+        return nullptr;
+    }
     MSALoginDialog dlg(parent);
     if (dlg.exec() == QDialog::Accepted) {
         return dlg.m_account;

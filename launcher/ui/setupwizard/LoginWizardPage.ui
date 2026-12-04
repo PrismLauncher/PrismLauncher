@@ -30,7 +30,7 @@
    <item>
     <widget class="QLabel" name="label_2">
      <property name="text">
-      <string>Create a local player to try the Minecraft demo. You can manage players later in Settings → Accounts.</string>
+      <string>Use Microsoft to verify Java Edition for full offline play. A local player or Ely.by profile can try the demo. Manage profiles later in Settings → Accounts.</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>
@@ -48,6 +48,13 @@
     <widget class="QPushButton" name="localPlayerButton">
      <property name="text">
       <string>Create Local Player</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="elyByButton">
+     <property name="text">
+      <string>Sign in with Ely.by for local play</string>
      </property>
     </widget>
    </item>

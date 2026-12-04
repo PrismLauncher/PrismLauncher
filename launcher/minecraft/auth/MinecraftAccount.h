@@ -87,6 +87,8 @@ class MinecraftAccount : public QObject, public Usable {
 
     static MinecraftAccountPtr createOffline(const QString& username);
 
+    static MinecraftAccountPtr createElyByLocalPlayer(const QString& username, const QUuid& providerId);
+
     static MinecraftAccountPtr loadFromJsonV3(const QJsonObject& json);
 
     static QUuid uuidFromUsername(QString username);
@@ -117,6 +119,8 @@ class MinecraftAccount : public QObject, public Usable {
     AccountType accountType() const noexcept { return data.type; }
 
     bool ownsMinecraft() const { return data.type != AccountType::Offline && data.minecraftEntitlement.ownsMinecraft; }
+
+    bool isElyByLocalPlayer() const { return data.type == AccountType::Offline && data.yggdrasilToken.extra.contains("elyByProfileId"); }
 
     bool hasProfile() const { return data.profileId().size() != 0; }
 

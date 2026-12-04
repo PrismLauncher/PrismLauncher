@@ -212,7 +212,7 @@ bool LaunchController::askPlayDemo() const
     QMessageBox box(m_parentWidget);
     box.setWindowTitle(tr("Play demo?"));
     QString text = m_accountToUse
-                       ? tr("This account does not own Minecraft.\nYou need to purchase the game first to play the full version.")
+                       ? tr("SplashLauncher could not verify Java Edition access for this launch. To play the full game offline, first add a Microsoft account that owns Java Edition.")
                        : tr("No account was selected for launch.");
     text += tr("\n\nDo you want to play the demo?");
     box.setText(text);
@@ -294,7 +294,7 @@ void LaunchController::login()
         }
 
         const bool localPlayer = m_accountToUse && m_accountToUse->accountType() == AccountType::Offline;
-        if (!localPlayer && m_wantedLaunchMode != LaunchMode::Demo && !askPlayDemo()) {
+        if (m_wantedLaunchMode != LaunchMode::Demo && !askPlayDemo()) {
             emitAborted();
             return;
         }
@@ -313,7 +313,7 @@ void LaunchController::login()
 
         m_session = std::make_shared<AuthSession>();
         m_session->offlineDemo = m_wantedLaunchMode == LaunchMode::Offline;
-        m_session->MakeDemo(name, MinecraftAccount::uuidFromUsername(name).toString(QUuid::Id128));
+        m_session->MakeDemo(name, localPlayer ? m_accountToUse->profileId() : MinecraftAccount::uuidFromUsername(name).toString(QUuid::Id128));
         launchInstance();
         return;
     }
@@ -396,10 +396,9 @@ void LaunchController::launchInstance()
         return;
     }
 
-    const auto* console = qobject_cast<InstanceWindow*>(m_parentWidget);
     const auto showConsole = m_instance->settings()->get("ShowConsole").toBool();
-    if (!console && showConsole) {
-        APPLICATION->showInstanceWindow(m_instance);
+    if (showConsole) {
+        APPLICATION->showInstanceWindow(m_instance, "console");
     }
     connect(m_launcher, &LaunchTask::readyForLaunch, this, &LaunchController::readyForLaunch);
     connect(m_launcher, &LaunchTask::succeeded, this, &LaunchController::onSucceeded);

@@ -332,7 +332,7 @@ QVariant AccountList::data(const QModelIndex& index, int role) const
                             return tr("MSA", "Account type");
                         }
                         case AccountType::Offline: {
-                            return tr("Local Player", "Account type");
+                            return account->isElyByLocalPlayer() ? tr("Ely.by (local)", "Account type") : tr("Local Player", "Account type");
                         }
                     }
                     return tr("Unknown", "Account type");

@@ -2,6 +2,7 @@ name: Build Application and Make Release
 
 on:
   push:
+    branches: [release/v0.1.1]
     tags:
       - "*"
 
@@ -18,11 +19,13 @@ jobs:
       # Required for vcpkg binary cache
       packages: write
     with:
+      beta-platforms-only: ${{ github.ref_name == 'release/v0.1.1' || github.ref_name == 'v0.1.1' || contains(github.ref_name, '-beta.') }}
       build-type: Release
       environment: Release
     secrets: inherit
 
   create_release:
+    if: ${{ !(github.ref_name == 'release/v0.1.1' || github.ref_name == 'v0.1.1' || contains(github.ref_name, '-beta.')) }}
     needs: build_release
     permissions:
       contents: write
@@ -110,3 +113,74 @@ jobs:
             SplashLauncher-macOS-${{ env.VERSION }}.zip
             SplashLauncher-macOS-${{ env.VERSION }}.dmg
             SplashLauncher-${{ env.VERSION }}.tar.gz
+
+  publish_beta:
+    name: Publish macOS and Linux beta
+    if: github.ref_name == 'release/v0.1.1' || github.ref_name == 'v0.1.1' || contains(github.ref_name, '-beta.')
+    needs: build_release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_type == 'branch' && 'v0.1.1' || github.ref_name }}
+    steps:
+      - name: Check out tagged release notes
+        uses: actions/checkout@v7
+      - name: Download verified build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: packages
+
+      - name: Collect beta downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir release
+          collect() {
+            local output="$1"
+            shift
+            if [[ $# -ne 1 || ! -s "$1" ]]; then
+              echo "::error::Expected one nonempty $output package"
+              exit 1
+            fi
+            cp -- "$1" "release/$output"
+          }
+          collect "SplashLauncher-macOS-$TAG.dmg" packages/SplashLauncher-macOS-*.dmg/SplashLauncher.dmg
+          collect "SplashLauncher-macOS-$TAG.zip" packages/SplashLauncher-macOS-*/SplashLauncher.zip
+          for arch in x86_64 aarch64; do
+            for ext in AppImage AppImage.zsync; do
+              collect "SplashLauncher-Linux-$arch.$ext" packages/*."$ext"/SplashLauncher-*-"$arch"."$ext"
+            done
+          done
+          collect "SplashLauncher-Linux-x86_64-$TAG.tar.gz" packages/SplashLauncher-Linux-Qt6-Portable-*/SplashLauncher-portable.tar.gz
+          collect "SplashLauncher-Linux-aarch64-$TAG.tar.gz" packages/SplashLauncher-Linux-aarch64-Qt6-Portable-*/SplashLauncher-portable.tar.gz
+          (cd release && sha256sum SplashLauncher-* > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
+
+      - name: Publish verified packages as a prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            git fetch --no-tags origin "refs/tags/$TAG"
+            [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]] || {
+              echo "::error::The existing tag points to another commit."
+              exit 1
+            }
+          elif [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          else
+            exit 1
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --draft --prerelease --title "SplashLauncher $TAG" \
+              --notes-file release-notes.md
+          fi
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != true ]]; then
+            echo "::error::This beta is already published."
+            exit 1
+          fi
+          gh release upload "$TAG" release/* --clobber
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
