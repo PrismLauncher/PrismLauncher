@@ -232,7 +232,8 @@ void ModFolderPage::downloadDialogFinished(int result)
     }
 }
 
-void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::IndexedVersionType> releaseTypes, bool updateAll){
+void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::IndexedVersionType> releaseTypes, bool updateAll)
+{
     auto* profile = m_instance->getPackProfile();
     if (!profile->getModLoaders().has_value() && handleNoModLoader()) {
         return;
@@ -260,7 +261,6 @@ void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::Indexe
     QList<Resource*> modsList;
     bool useAll = updateAll;
     if (!useAll) {
-        auto selection = m_filterModel->mapSelectionToSource(m_ui->treeView->selectionModel()->selection()).indexes();
         modsList = m_model->selectedResources(selection);
         useAll = modsList.empty();
     }
