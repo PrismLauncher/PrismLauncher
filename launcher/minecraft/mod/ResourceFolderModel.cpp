@@ -717,7 +717,16 @@ void ResourceFolderModel::saveColumns(QTreeView* tree)
             sizes[name] = tree->header()->sectionSize(i);
         }
     }
+
     m_instance->settings()->set(sizesSettingName, Json::fromMap(sizes));
+
+    const auto sortSettingName = QString("UI/%1_Page/SortColumn").arg(id());
+    if (tree->isSortingEnabled()) {
+        const char chevron = tree->header()->sortIndicatorOrder() == Qt::AscendingOrder ? '^' : 'v';
+        m_instance->settings()->set(sortSettingName, m_columnNames[tree->header()->sortIndicatorSection()] + " " + chevron);
+    } else {
+        m_instance->settings()->reset(sortSettingName);
+    }
 }
 
 void ResourceFolderModel::loadColumns(QTreeView* tree)
@@ -726,8 +735,6 @@ void ResourceFolderModel::loadColumns(QTreeView* tree)
     const auto visibilitySettingName = QString("UI/%1_Page/ColumnsVisibility").arg(id());
 
     auto setVisible = [this, tree](const QVariant& value) {
-        // NOTE: updating visibility state causes sectionResized to fire and a save
-        tree->header()->blockSignals(true);
         auto visibility = Json::toMap(value.toString());
         for (auto i = 0; i < m_columnNames.size(); ++i) {
             if (m_columnsHideable[i]) {
@@ -735,7 +742,6 @@ void ResourceFolderModel::loadColumns(QTreeView* tree)
                 tree->setColumnHidden(i, !visibility.value(name, false).toBool());
             }
         }
-        tree->header()->blockSignals(false);
 
         m_showImages = visibility.value("Image").toBool();
     };
@@ -770,7 +776,6 @@ void ResourceFolderModel::loadColumns(QTreeView* tree)
     const auto sizesSettingName = QString("UI/%1_Page/ColumnSizes").arg(id());
     const auto sizesSetting = m_instance->settings()->getOrRegisterSetting(sizesSettingName, "{}");
     auto sizes = Json::toMap(sizesSetting->get().toString());
-    tree->header()->blockSignals(true);
     for (int i = 0; i < m_columnNames.size(); ++i) {
         const auto resizeMode = tree->header()->sectionResizeMode(i);
         if (resizeMode != QHeaderView::Interactive || tree->isColumnHidden(i)) {
@@ -785,7 +790,24 @@ void ResourceFolderModel::loadColumns(QTreeView* tree)
             tree->header()->resizeSection(i, size);
         }
     }
-    tree->header()->blockSignals(false);
+
+    const auto sortSettingName = QString("UI/%1_Page/SortColumn").arg(id());
+    const auto sort = m_instance->settings()->getOrRegisterSetting(sortSettingName)->get().toString();
+    if (!sort.isEmpty()) {
+        Qt::SortOrder order = Qt::AscendingOrder;
+        QString columnName = sort;
+        if (sort.endsWith(" ^")) {
+            order = Qt::AscendingOrder;
+            columnName.chop(2);
+        } else if (sort.endsWith(" v")) {
+            order = Qt::DescendingOrder;
+            columnName.chop(2);
+        }
+
+        if (const auto columnIdx = m_columnNames.indexOf(columnName); columnIdx != -1) {
+            tree->sortByColumn(static_cast<int>(columnIdx), order);
+        }
+    }
 }
 
 QMenu* ResourceFolderModel::createHeaderContextMenu(QTreeView* tree)
@@ -834,15 +856,12 @@ QMenu* ResourceFolderModel::createHeaderContextMenu(QTreeView* tree)
         act->setChecked(!tree->isColumnHidden(col));
 
         connect(act, &QAction::toggled, tree, [this, col, tree](bool toggled) {
-            tree->header()->blockSignals(true);
             tree->setColumnHidden(col, !toggled);
             for (int c = 0; c < columnCount(); ++c) {
                 if (m_columnResizeModes.at(c) == QHeaderView::ResizeToContents) {
                     tree->resizeColumnToContents(c);
                 }
             }
-            tree->header()->blockSignals(false);
-            tree->doItemsLayout();
             saveColumns(tree);
         });
 
@@ -1046,7 +1065,7 @@ QList<Resource*> ResourceFolderModel::allResources()
 {
     QList<Resource*> result;
     result.reserve(m_resources.size());
-    for (const Resource ::Ptr& resource : m_resources) {
+    for (const Resource::Ptr& resource : m_resources) {
         result.append((resource.get()));
     }
     return result;
