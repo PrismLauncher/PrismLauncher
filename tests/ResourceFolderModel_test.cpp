@@ -72,7 +72,7 @@ class ResourceFolderModelTest : public QObject {
             QString folder = source;
             QTemporaryDir tempDir;
 
-            ModFolderModel m(tempDir.path(), nullptr, true, true);
+            ModFolderModel m(tempDir.path(), nullptr, true, true, "mods");
             QSignalSpy spy(&m, &ModFolderModel::updateFinished);
 
             m.installResource(folder);
@@ -86,7 +86,7 @@ class ResourceFolderModelTest : public QObject {
         {
             QString folder = source + '/';
             QTemporaryDir tempDir;
-            ModFolderModel m(tempDir.path(), nullptr, true, true);
+            ModFolderModel m(tempDir.path(), nullptr, true, true, "mods");
             QSignalSpy spy(&m, &ModFolderModel::updateFinished);
 
             m.installResource(folder);
@@ -100,7 +100,7 @@ class ResourceFolderModelTest : public QObject {
     void test_addFromWatch()
     {
         QString source = QFINDTESTDATA("testdata/Resources");
-        ModFolderModel model(source, nullptr, false, true);
+        ModFolderModel model(source, nullptr, false, true, "mods");
 
         QCOMPARE(model.size(), 0);
 
