@@ -84,7 +84,7 @@ class ThemeManager {
     void setTitlebarColorOnMac(WId windowId, const QColor& color);
     // This also will set the titlebar color of newly opened windows after this method is called.
     // On non-Mac systems, this is a no-op.
-    void setTitlebarColorOfAllWindowsOnMac(const QColor& color);
+    void setTitlebarColorOfAllWindowsOnMac(ITheme& theme, const QColor& color);
     // On non-Mac systems, this is a no-op.
     void stopSettingNewWindowColorsOnMac();
 #ifdef Q_OS_MACOS
