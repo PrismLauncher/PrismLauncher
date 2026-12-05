@@ -230,7 +230,6 @@ void InstanceWindow::closeEvent(QCloseEvent* event)
         return;
     }
 
-
     APPLICATION->settings()->set("ConsoleWindowState", QString::fromUtf8(saveState().toBase64()));
     APPLICATION->settings()->set("ConsoleWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     emit isClosing();
