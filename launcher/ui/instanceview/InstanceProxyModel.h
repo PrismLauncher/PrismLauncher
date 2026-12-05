@@ -17,18 +17,27 @@
 
 #include <QCollator>
 #include <QSortFilterProxyModel>
+#include "modplatform/ModIndex.h"
 
 class InstanceProxyModel : public QSortFilterProxyModel {
     Q_OBJECT
 
    public:
-    InstanceProxyModel(QObject* parent = 0);
+    explicit InstanceProxyModel(QObject* parent = nullptr);
+
+    void filterBy(QStringList mcVersions, QSet<ModLoaderType> loader = {});
+    void setSearchTerm(QString searchTerm);
 
    protected:
     QVariant data(const QModelIndex& index, int role) const override;
     bool lessThan(const QModelIndex& left, const QModelIndex& right) const override;
     bool subSortLessThan(const QModelIndex& left, const QModelIndex& right) const;
+    bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
 
    private:
     QCollator m_naturalSort;
+
+    QString m_searchTerm;
+    QStringList m_mcVersions;
+    QSet<ModLoaderType> m_loader;
 };
