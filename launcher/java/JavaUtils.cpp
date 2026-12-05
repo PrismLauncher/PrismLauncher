@@ -38,14 +38,12 @@
 #include <QString>
 #include <QStringList>
 
-#include <settings/Setting.h>
-#include <settings/SettingsObject.h>
-
 #include <QDebug>
 #include "Application.h"
 #include "BuildConfig.h"
 #include "FileSystem.h"
 #include "Json.h"
+#include "config/GlobalConfig.h"
 #include "java/JavaInstallList.h"
 #include "java/JavaUtils.h"
 

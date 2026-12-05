@@ -41,6 +41,7 @@
 #include "BaseVersionList.h"
 #include "Json.h"
 #include "Version.h"
+#include "config/InstanceConfig.h"
 #include "meta/Index.h"
 #include "modplatform/ModIndex.h"
 #include "ui/widgets/CheckComboBox.h"
@@ -292,7 +293,7 @@ void ModFilterWidget::prepareBasicFilter()
     }
 
     {
-        auto exclude = Json::toStringList(APPLICATION->settings()->get("DisclosureFilter").toString());
+        auto exclude = APPLICATION->config()->disclosureFilter;
         for (const auto& d : exclude) {
             auto dis = ModPlatform::DisclosureType::fromString(d);
             m_filter->excludeDisclosureTypes.push_back(dis);
@@ -527,7 +528,7 @@ void ModFilterWidget::onDisclosureFilterChanged()
             setting << dis.toString();
         }
 
-        APPLICATION->settings()->set("DisclosureFilter", Json::fromStringList(setting));
+        APPLICATION->config().update().disclosureFilter = std::move(setting);
     }
 
     m_filterChanged = exclude != m_filter->excludeDisclosureTypes;
