@@ -469,28 +469,28 @@ Result<> InstanceConfig::save(const QString& path) const
         file["UseLatestMinecraftVersionType"] = useLatestMinecraftVersionType.value();
     }
 
-    for (auto iter = uiColumnVisibility.begin(); iter != uiColumnVisibility.end(); ++iter) {
+    for (auto [key, visibility] : uiColumnVisibility.asKeyValueRange()) {
         QJsonObject obj;
-        for (auto mapIter = iter.value().begin(); mapIter != iter.value().end(); ++mapIter) {
-            obj[mapIter.key()] = mapIter.value();
+        for (auto [column, visible] : visibility.asKeyValueRange()) {
+            obj[column] = visible;
         }
 
         const QJsonDocument doc{ obj };
-        file["UIColumnVisibility/" + iter.key()] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
+        file["UIColumnVisibility/" + key] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
     }
 
-    for (auto iter = uiColumnSizes.begin(); iter != uiColumnSizes.end(); ++iter) {
+    for (auto [key, sizes] : uiColumnSizes.asKeyValueRange()) {
         QJsonObject obj;
-        for (auto mapIter = iter.value().begin(); mapIter != iter.value().end(); ++mapIter) {
-            obj[mapIter.key()] = mapIter.value();
+        for (auto [column, size] : sizes.asKeyValueRange()) {
+            obj[column] = size;
         }
 
         const QJsonDocument doc{ obj };
-        file["UIColumnSizes/" + iter.key()] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
+        file["UIColumnSizes/" + key] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
     }
 
-    for (auto iter = uiSortColumn.begin(); iter != uiSortColumn.end(); ++iter) {
-        file["UISortColumn/" + iter.key()] = iter.value();
+    for (auto [key, column] : uiSortColumn.asKeyValueRange()) {
+        file["UISortColumn/" + key] = column;
     }
 
     return file.saveFile(path);

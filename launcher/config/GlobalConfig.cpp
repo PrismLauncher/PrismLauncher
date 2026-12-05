@@ -465,22 +465,22 @@ Result<> GlobalConfig::save(const QString& path) const
     file["JVisualVMPath"] = jVisualVmPath;
     file["WorldTools"] = Json::fromMap(worldTools);
 
-    for (auto iter = uiGeometry.begin(); iter != uiGeometry.end(); ++iter) {
-        file["UIGeometry/" + iter.key()] = QString::fromLatin1(iter.value().toBase64());
+    for (auto [window, geometry] : uiGeometry.asKeyValueRange()) {
+        file["UIGeometry/" + window] = QString::fromLatin1(geometry.toBase64());
     }
 
-    for (auto iter = uiState.begin(); iter != uiState.end(); ++iter) {
-        file["UIState/" + iter.key()] = QString::fromLatin1(iter.value().toBase64());
+    for (auto [window, state] : uiGeometry.asKeyValueRange()) {
+        file["UIState/" + window] = QString::fromLatin1(state.toBase64());
     }
 
-    for (auto iter = uiColumnVisibility.begin(); iter != uiColumnVisibility.end(); ++iter) {
+    for (auto [key, visibility] : uiColumnVisibility.asKeyValueRange()) {
         QJsonObject obj;
-        for (auto mapIter = iter.value().begin(); mapIter != iter.value().end(); ++mapIter) {
-            obj[mapIter.key()] = mapIter.value();
+        for (auto [column, visible] : visibility.asKeyValueRange()) {
+            obj[column] = visible;
         }
 
         const QJsonDocument doc{ obj };
-        file["UIColumnVisibility/" + iter.key()] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
+        file["UIColumnVisibility/" + key] = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
     }
 
     return file.saveFile(path);
