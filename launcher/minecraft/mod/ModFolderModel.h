@@ -74,9 +74,9 @@ class ModFolderModel : public ResourceFolderModel {
         FileNameColumn,
         NumColumns
     };
-    ModFolderModel(const QDir& dir, MinecraftInstance* instance, bool isIndexed, bool createDir, QObject* parent = nullptr);
+    ModFolderModel(const QDir& dir, MinecraftInstance* instance, bool isIndexed, bool createDir, QString id, QObject* parent = nullptr);
 
-    QString id() const override { return "mods"; }
+    QString id() const override { return m_id; }
 
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
@@ -107,6 +107,8 @@ class ModFolderModel : public ResourceFolderModel {
     void onParseFinished();
 
    private:
+    QString m_id;
+
     QHash<QString, QSet<Mod*>> m_requiredBy;
     QHash<QString, QSet<Mod*>> m_requires;
 };
