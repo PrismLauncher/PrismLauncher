@@ -592,8 +592,6 @@ QStringList MinecraftInstance::javaArguments()
 {
     QStringList args;
 
-    args << "-Duser.language=en";
-
     // custom args go first. we want to override them if we have our own here.
     args.append(extraArguments());
 
