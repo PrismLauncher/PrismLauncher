@@ -243,7 +243,7 @@ void JavaSettingsWidget::loadSettings()
         if (versionList->isLoaded()) {
             updateRowsFromMetadata();
         } else if (auto task = versionList->getLoadTask()) {
-            connect(task.get(), &Task::finished, this, updateRowsFromMetadata);
+            connect(task.get(), &Task::succeeded, this, updateRowsFromMetadata);
             if (!task->isRunning()) {
                 task->start();
             }
