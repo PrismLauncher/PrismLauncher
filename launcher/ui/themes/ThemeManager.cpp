@@ -155,6 +155,11 @@ void ThemeManager::initializeWidgets()
             continue;
         }
 #endif
+        if (st == "qt5gtk2" || st == "qt6gtk2" || st == "gtk2") {
+            // NOTE: merely initializing the qt6gtk2 theme can produce a crash
+            // don't use it unless it's been set system-wide
+            continue;
+        }
         themeDebugLog() << "Loading System Theme:" << addTheme(std::make_unique<SystemTheme>(st, m_defaultPalette, false));
     }
 
