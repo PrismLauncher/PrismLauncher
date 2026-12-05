@@ -119,7 +119,6 @@ set(NET_SOURCES
     net/Logging.cpp
     net/NetJob.cpp
     net/NetJob.h
-    net/NetUtils.h
     net/PasteUpload.cpp
     net/PasteUpload.h
     net/Sink.h
@@ -204,6 +203,7 @@ set(MINECRAFT_SOURCES
     minecraft/auth/AccountList.h
     minecraft/auth/AuthSession.cpp
     minecraft/auth/AuthSession.h
+    minecraft/auth/AuthStep.cpp
     minecraft/auth/AuthStep.h
     minecraft/auth/MinecraftAccount.cpp
     minecraft/auth/MinecraftAccount.h
@@ -630,7 +630,6 @@ set(PRISMUPDATER_SOURCES
     net/Request.h
     net/NetJob.cpp
     net/NetJob.h
-    net/NetUtils.h
     net/Sink.h
     net/Validator.h
     net/HeaderProxy.h

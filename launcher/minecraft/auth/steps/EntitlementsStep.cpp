@@ -53,5 +53,5 @@ void EntitlementsStep::onRequestDone(QByteArray* response)
     // TODO: validate JWTs?
     Parsers::parseMinecraftEntitlements(*response, m_data->minecraftEntitlement);
 
-    emit finished(AccountTaskState::STATE_WORKING, tr("Got entitlements"));
+    emit finished(AccountTaskState::WORKING, tr("Got entitlements"));
 }
