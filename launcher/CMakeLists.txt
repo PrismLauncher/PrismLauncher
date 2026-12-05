@@ -1251,12 +1251,12 @@ target_link_libraries(Launcher_logic
 # VCPKG uses a custom CMake config file. That's what we're handling here
 if(MINGW)
     include(CMakePushCheckState)
-    include(CheckIncludeFile)
+    include(CheckIncludeFileCXX)
 
     # Why doesn't CMake have an arg for this...............
     cmake_push_check_state()
     set(CMAKE_REQUIRED_QUIET TRUE)
-    check_include_file("winrt/base.h" HAVE_WINRT)
+    check_include_file_cxx("winrt/base.h" HAVE_WINRT)
     cmake_pop_check_state()
 
     # The core assumption is that if the include already exists, we're probably on MSYS2
@@ -1586,7 +1586,7 @@ if(WIN32 OR (UNIX AND APPLE))
     # Add qtlogging.ini as a config file
     install(
         FILES "qtlogging.ini"
-        DESTINATION ${CMAKE_INSTALL_PREFIX}/${RESOURCES_DEST_DIR}
+        DESTINATION ${RESOURCES_DEST_DIR}
         COMPONENT bundle
     )
 endif()
