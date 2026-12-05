@@ -88,6 +88,9 @@ ModFolderPage::ModFolderPage(MinecraftInstance* inst, ModFolderModel* model, QWi
     auto* update = updateMenu->addAction(tr("Check for Updates"));
     connect(update, &QAction::triggered, this, [this] { updateMods(); });
 
+    auto* updateAll = updateMenu->addAction(tr("Check for Updates on All Mods"));
+    connect(updateAll, &QAction::triggered, this, [this] { updateMods(false, {}, true); });
+
     auto* updateReleasesOnly = updateMenu->addAction(tr("Check for Updates (Release only)"));
     connect(updateReleasesOnly, &QAction::triggered, this, [this] { updateMods(false, { ModPlatform::IndexedVersionType::Release }); });
 
@@ -229,8 +232,7 @@ void ModFolderPage::downloadDialogFinished(int result)
     }
 }
 
-void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::IndexedVersionType> releaseTypes)
-{
+void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::IndexedVersionType> releaseTypes, bool updateAll){
     auto* profile = m_instance->getPackProfile();
     if (!profile->getModLoaders().has_value() && handleNoModLoader()) {
         return;
@@ -255,8 +257,13 @@ void ModFolderPage::updateMods(bool includeDeps, std::vector<ModPlatform::Indexe
     }
     auto selection = m_filterModel->mapSelectionToSource(m_ui->treeView->selectionModel()->selection()).indexes();
 
-    auto modsList = m_model->selectedResources(selection);
-    bool useAll = modsList.empty();
+    QList<Resource*> modsList;
+    bool useAll = updateAll;
+    if (!useAll) {
+        auto selection = m_filterModel->mapSelectionToSource(m_ui->treeView->selectionModel()->selection()).indexes();
+        modsList = m_model->selectedResources(selection);
+        useAll = modsList.empty();
+    }
     if (useAll) {
         modsList = m_model->allResources();
     }
