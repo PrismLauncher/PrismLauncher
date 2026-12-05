@@ -227,6 +227,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         instanceFolderMenu->addAction(ui->actionViewInstanceDotMinecraftFolder);
         instanceFolderMenu->addAction(ui->actionViewInstanceModsFolder);
         instanceFolderMenu->addAction(ui->actionViewInstanceModConfigsFolder);
+        instanceFolderMenu->addAction(ui->actionViewInstanceScreenshotsFolder);
         ui->actionViewSelectedInstFolder->setMenu(instanceFolderMenu);
 
         auto exportInstanceMenu = new QMenu(this);
@@ -1651,6 +1652,14 @@ void MainWindow::on_actionViewInstanceModConfigsFolder_triggered()
     if (m_selectedInstance) {
         QString str = m_selectedInstance->instanceConfigFolder();
         DesktopServices::openPath(QFileInfo(str), true);
+    }
+}
+
+void MainWindow::on_actionViewInstanceScreenshotsFolder_triggered()
+{
+    if (m_selectedInstance) {
+        QString str = m_selectedInstance->gameRoot();
+        DesktopServices::openPath(QFileInfo(FS::PathCombine(str, "screenshots")), true);
     }
 }
 

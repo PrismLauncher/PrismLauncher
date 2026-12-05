@@ -126,6 +126,7 @@ class MainWindow : public QMainWindow {
     void on_actionViewInstanceDotMinecraftFolder_triggered();
     void on_actionViewInstanceModsFolder_triggered();
     void on_actionViewInstanceModConfigsFolder_triggered();
+    void on_actionViewInstanceScreenshotsFolder_triggered();
 
     void refreshInstances();
 
