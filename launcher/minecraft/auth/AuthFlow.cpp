@@ -102,6 +102,13 @@ bool AuthFlow::changeState(AccountTaskState newState, QString reason)
             emitFailed(reason);
             return false;
         }
+        case AccountTaskState::FAILED_EXPIRED_TOKEN: {
+            setStatus(tr("The session has expired. Please log in again."));
+            m_data->errorString = reason;
+            m_data->accountState = AccountState::Expired;
+            emitFailed(reason);
+            return false;
+        }
         case AccountTaskState::FAILED_ERROR: {
             setStatus(tr("Encountered an error during authentication."));
             m_data->errorString = reason;

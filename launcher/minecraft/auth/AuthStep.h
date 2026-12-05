@@ -13,6 +13,7 @@ enum class AccountTaskState {
     WORKING,
     SUCCEEDED,
     FAILED_UNUSABLE_TOKEN,  // client ID changed or we're missing refresh token
+    FAILED_EXPIRED_TOKEN,
     FAILED_ERROR,
     // errors below allow launching offline
     FAILED_NETWORK_ERROR,

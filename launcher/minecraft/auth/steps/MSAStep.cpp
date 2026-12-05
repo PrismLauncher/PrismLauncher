@@ -73,7 +73,8 @@ class CustomOAuthOobReplyHandler : public QOAuthOobReplyHandler {
     Q_OBJECT
 
    public:
-    explicit CustomOAuthOobReplyHandler(QObject* parent = nullptr) : QOAuthOobReplyHandler(parent)
+    explicit CustomOAuthOobReplyHandler(QString& outError, QObject* parent = nullptr)
+        : QOAuthOobReplyHandler(parent), m_errorMessage{ outError }
     {
         connect(APPLICATION, &Application::oauthReplyRecieved, this, &QOAuthOobReplyHandler::callbackReceived);
     }
@@ -83,11 +84,15 @@ class CustomOAuthOobReplyHandler : public QOAuthOobReplyHandler {
     }
     QString callback() const override { return BuildConfig.LAUNCHER_APP_BINARY_NAME + "://oauth/microsoft"; }
 
+    QString& m_errorMessage;
+
    protected:
     void networkReplyFinished(QNetworkReply* reply) override
     {
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "OAuth2 request failed:" << reply->readAll();
+            const auto response = reply->readAll();
+            m_errorMessage = response;
+            qWarning() << "OAuth2 request failed:" << response;
         }
 
         QOAuthOobReplyHandler::networkReplyFinished(reply);
@@ -98,13 +103,19 @@ class LoggingOAuthHttpServerReplyHandler final : public QOAuthHttpServerReplyHan
     Q_OBJECT
 
    public:
-    explicit LoggingOAuthHttpServerReplyHandler(QObject* parent = nullptr) : QOAuthHttpServerReplyHandler(parent) {}
+    explicit LoggingOAuthHttpServerReplyHandler(QString& outError, QObject* parent = nullptr)
+        : QOAuthHttpServerReplyHandler(parent), m_errorMessage{ outError }
+    {}
+
+    QString& m_errorMessage;
 
    protected:
     void networkReplyFinished(QNetworkReply* reply) override
     {
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "OAuth2 request failed:" << reply->readAll();
+            const auto response = reply->readAll();
+            m_errorMessage = response;
+            qWarning() << "OAuth2 request failed:" << response;
         }
 
         QOAuthHttpServerReplyHandler::networkReplyFinished(reply);
@@ -117,7 +128,7 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
     if (QCoreApplication::applicationFilePath().startsWith("/tmp/.mount_") || APPLICATION->isPortable() || !isSchemeHandlerRegistered())
 
     {
-        auto replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
+        auto replyHandler = new LoggingOAuthHttpServerReplyHandler(m_errorResponse, this);
         replyHandler->setCallbackText(QString(R"XXX(
     <noscript>
       <meta http-equiv="Refresh" content="0; URL=%1" />
@@ -130,7 +141,7 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
                                           .arg(BuildConfig.LOGIN_CALLBACK_URL));
         m_oauth2.setReplyHandler(replyHandler);
     } else {
-        m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(this));
+        m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(m_errorResponse, this));
     }
     m_oauth2.setAuthorizationUrl(QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize"));
     m_oauth2.setAccessTokenUrl(QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/token"));
@@ -155,6 +166,18 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
                 state = AccountTaskState::FAILED_NETWORK_ERROR;
             }
         }
+
+        // Appears after revoking app access through the Privacy tab
+        // "The request was denied because one or more scopes requested are unauthorized or expired. The user must first sign in and grant
+        // the client application access to the requested scope."
+        const auto expiredMessage1 = QStringLiteral("one or more scopes requested are unauthorized or expired");
+        // Appears after changing the account password
+        // "The user could not be authenticated as the grant is expired. The user must sign in again."
+        const auto expiredMessage2 = QStringLiteral("grant is expired");
+        if (m_errorResponse.contains(expiredMessage1) || m_errorResponse.contains(expiredMessage2)) {
+            state = AccountTaskState::FAILED_EXPIRED_TOKEN;
+        }
+
         auto message = tr("Microsoft user authentication failed.");
         if (silent) {
             message = tr("Failed to refresh token.");
