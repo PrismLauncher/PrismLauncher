@@ -20,6 +20,7 @@
 #include <minecraft/auth/AuthSession.h>
 
 #include "MinecraftTarget.h"
+#include "Sandbox.h"
 
 class LauncherPartLaunch : public LaunchStep {
     Q_OBJECT
@@ -47,4 +48,7 @@ class LauncherPartLaunch : public LaunchStep {
     MinecraftTarget::Ptr m_targetToJoin;
 
     bool mayProceed = false;
+#ifdef Q_OS_WIN
+    std::unique_ptr<Sandbox::WinSandbox> m_winSandbox;  // revokes its ACL grants when the game ends
+#endif
 };

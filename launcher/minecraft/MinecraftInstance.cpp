@@ -234,6 +234,11 @@ void MinecraftInstance::loadSpecificSettings()
         m_settings->registerOverride(global_settings->getSetting("UseDiscreteGpu"), performanceOverride);
         m_settings->registerOverride(global_settings->getSetting("UseZink"), performanceOverride);
 
+        // Sandbox
+        auto sandboxOverride = m_settings->registerSetting("OverrideSandbox", false);
+        m_settings->registerOverride(global_settings->getSetting("SandboxEnabled"), sandboxOverride);
+        m_settings->registerOverride(global_settings->getSetting("SandboxBlockNetwork"), sandboxOverride);
+
         // Miscellaneous
         auto miscellaneousOverride = m_settings->registerSetting("OverrideMiscellaneous", false);
         m_settings->registerOverride(global_settings->getSetting("CloseAfterLaunch"), miscellaneousOverride);

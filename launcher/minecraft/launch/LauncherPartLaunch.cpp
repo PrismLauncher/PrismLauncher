@@ -34,7 +34,14 @@
  */
 
 #include "LauncherPartLaunch.h"
+#include "Sandbox.h"
 
+#include <QDir>
+#include <QFileInfo>
+#include <tuple>
+#ifdef Q_OS_UNIX
+#include <unistd.h>
+#endif
 #include <QRegularExpression>
 #include <QStandardPaths>
 
@@ -42,6 +49,7 @@
 #include "FileSystem.h"
 #include "launch/LaunchTask.h"
 #include "minecraft/MinecraftInstance.h"
+#include "net/HttpMetaCache.h"
 
 #if defined(Q_OS_LINUX) && defined(ENABLE_GAMEMODE)
 #include "gamemode_client.h"
@@ -67,6 +75,49 @@ LauncherPartLaunch::LauncherPartLaunch(LaunchTask* parent)
     connect(&m_process, &LoggedProcess::log, this, &LauncherPartLaunch::logLines);
     connect(&m_process, &LoggedProcess::stateChanged, this, &LauncherPartLaunch::on_state);
 }
+
+namespace {
+// ponytail: policy comes from known instance paths only; no user-defined extras in v1.
+Sandbox::Policy sandboxPolicy(MinecraftInstance* instance, const QString& javaPath, const QStringList& launcherJars)
+{
+    Sandbox::Policy p;
+    auto settings = instance->settings();
+    p.blockNetwork = settings->get("SandboxBlockNetwork").toBool();
+
+    // never instanceRoot: it holds instance.cfg (java args, wrapper command) which a mod must not rewrite
+    p.rw = { instance->gameRoot(), instance->getNativePath(), instance->getLocalLibraryPath() };
+
+    auto addRo = [&p](const QString& path) {
+        if (!path.isEmpty())
+            p.ro << path;
+    };
+    addRo(APPLICATION->metacache()->getBasePath("libraries"));
+    addRo(APPLICATION->metacache()->getBasePath("assets"));
+    for (const auto& jar : launcherJars)
+        addRo(jar);
+    for (const auto& entry : instance->getClassPath())
+        addRo(entry);
+    p.home = QDir::homePath();
+    addRo(QFileInfo(javaPath).canonicalFilePath());
+    addRo(Sandbox::javaHome(javaPath, p.home));  // runtime libs live next to bin/; refused if it would cover $HOME
+    for (const auto& [use, path] : { std::pair{ "UseNativeGLFW", "CustomGLFWPath" }, std::pair{ "UseNativeOpenAL", "CustomOpenALPath" },
+                                     std::pair{ "UseNativeSDL", "CustomSDLPath" } }) {
+        if (settings->get(use).toBool())
+            addRo(settings->get(path).toString());
+    }
+
+    p.runtimeDir = qEnvironmentVariable("XDG_RUNTIME_DIR");
+#ifdef Q_OS_UNIX
+    if (p.runtimeDir.isEmpty())
+        p.runtimeDir = QString("/run/user/%1").arg(getuid());  // never leave the session bus / keyring sockets visible
+#endif
+    p.hide = { APPLICATION->dataRoot() };  // accounts.json + other instances, wherever the data dir lives
+    p.envNames = instance->createLaunchEnvironment().keys();
+    p.waylandDisplay = qEnvironmentVariable("WAYLAND_DISPLAY");
+    p.xauthority = qEnvironmentVariable("XAUTHORITY");
+    return p;
+}
+}  // namespace
 
 void LauncherPartLaunch::executeTask()
 {
@@ -130,6 +181,9 @@ void LauncherPartLaunch::executeTask()
 
     qDebug() << args.join(' ');
 
+    QString program = javaPath;
+    QStringList fullArgs = args;
+
     QString wrapperCommandStr = instance->getWrapperCommand().trimmed();
     if (!wrapperCommandStr.isEmpty()) {
         auto wrapperArgs = m_parent->substituteVariables(wrapperCommandStr);
@@ -142,11 +196,42 @@ void LauncherPartLaunch::executeTask()
             return;
         }
         emit logLine("Wrapper command is:\n" + wrapperCommandStr + "\n\n", MessageLevel::Launcher);
-        args.prepend(javaPath);
-        m_process.start(wrapperCommand, wrapperArgs + args);
-    } else {
-        m_process.start(javaPath, args);
+        program = wrapperCommand;
+        fullArgs = wrapperArgs + QStringList{ javaPath } + args;
     }
+
+    if (instance->settings()->get("SandboxEnabled").toBool()) {
+        QString why;
+        if (!Sandbox::isSupported(&why)) {
+            const char* reason = QT_TR_NOOP("The sandbox is enabled but can't be used: %1");
+            emit logLine(tr(reason).arg(why), MessageLevel::Fatal);
+            emitFailed(tr(reason).arg(why));
+            return;
+        }
+        auto policy = sandboxPolicy(instance, javaPath, { jarPath, legacyJarPath });
+#ifdef Q_OS_WIN
+        // temp files (LWJGL natives, JIT caches) must land somewhere the container can write
+        QDir(instance->gameRoot()).mkpath(".tmp");
+        const QString tmpDir = QDir(instance->gameRoot()).filePath(".tmp");
+        auto env = m_process.processEnvironment();
+        env.insert("TEMP", tmpDir);
+        env.insert("TMP", tmpDir);
+        m_process.setProcessEnvironment(env);
+        QString error;
+        m_winSandbox = Sandbox::WinSandbox::create(instance->id(), policy, &error);
+        if (!m_winSandbox) {
+            const char* reason = QT_TR_NOOP("The sandbox could not be set up: %1");
+            emit logLine(tr(reason).arg(error), MessageLevel::Fatal);
+            emitFailed(QString(reason).arg(error));
+            return;
+        }
+        m_winSandbox->attach(m_process);
+#else
+        std::tie(program, fullArgs) = Sandbox::wrapCommand(policy, program, fullArgs);
+#endif
+        emit logLine(policy.blockNetwork ? "Sandbox enabled (network blocked).\n\n" : "Sandbox enabled.\n\n", MessageLevel::Launcher);
+    }
+    m_process.start(program, fullArgs);
 
 #if defined(Q_OS_LINUX) && defined(ENABLE_GAMEMODE)
     if (instance->settings()->get("EnableFeralGamemode").toBool() && APPLICATION->capabilities() & Application::SupportsGameMode) {
@@ -160,6 +245,11 @@ void LauncherPartLaunch::executeTask()
 
 void LauncherPartLaunch::on_state(LoggedProcess::State state)
 {
+#ifdef Q_OS_WIN
+    if (state == LoggedProcess::FailedToStart || state == LoggedProcess::Aborted || state == LoggedProcess::Crashed ||
+        state == LoggedProcess::Finished)
+        m_winSandbox.reset();
+#endif
     switch (state) {
         case LoggedProcess::FailedToStart: {
             //: Error message displayed if instace can't start

@@ -778,6 +778,10 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("UseDiscreteGpu", false);
         m_settings->registerSetting("UseZink", false);
 
+        // Sandbox
+        m_settings->registerSetting("SandboxEnabled", false);
+        m_settings->registerSetting("SandboxBlockNetwork", false);
+
         // Game time
         m_settings->registerSetting("ShowGameTime", true);
         m_settings->registerSetting("ShowGlobalGameTime", true);
