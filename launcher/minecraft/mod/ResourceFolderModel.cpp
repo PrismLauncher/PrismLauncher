@@ -170,10 +170,8 @@ bool ResourceFolderModel::installResource(QString originalPath)
             return false;
     }
 
-    // The platform can decline a watch even after watching was requested.
-    if (!m_watcher.directories().contains(m_dir.absolutePath())) {
-        update();
-    }
+    // Refresh our own changes even if the platform misses a directory notification.
+    update();
     return true;
 }
 
