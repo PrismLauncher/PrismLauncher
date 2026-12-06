@@ -47,6 +47,7 @@
 #include "minecraft/PackProfile.h"
 #include "minecraft/WorldList.h"
 #include "minecraft/auth/AccountList.h"
+#include "minecraft/launch/Sandbox.h"
 #include "settings/Setting.h"
 
 MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QWidget* parent)
@@ -81,6 +82,7 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
         m_ui->windowSizeGroupBox->setCheckable(true);
         m_ui->nativeWorkaroundsGroupBox->setCheckable(true);
         m_ui->perfomanceGroupBox->setCheckable(true);
+        m_ui->sandboxGroupBox->setCheckable(true);
         m_ui->gameTimeGroupBox->setCheckable(true);
         m_ui->legacySettingsGroupBox->setCheckable(true);
 
@@ -165,6 +167,13 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
         m_ui->enableMangoHud->setToolTip(tr("MangoHud could not be found on your system."));
     }
 
+    QString sandboxWhy;
+    m_sandboxSupported = Sandbox::isSupported(&sandboxWhy);
+    if (!m_sandboxSupported)
+        m_ui->sandboxUnavailable->setText(tr("Sandbox unavailable: %1").arg(sandboxWhy));
+    m_ui->sandboxUnavailable->setVisible(!m_sandboxSupported);
+    connect(m_ui->enableSandboxCheck, &QAbstractButton::toggled, this, &MinecraftSettingsWidget::updateSandboxEnabled);
+
     connect(m_ui->useNativeOpenALCheck, &QAbstractButton::toggled, m_ui->lineEditOpenALPath, &QWidget::setEnabled);
     connect(m_ui->useNativeGLFWCheck, &QAbstractButton::toggled, m_ui->lineEditGLFWPath, &QWidget::setEnabled);
     connect(m_ui->useNativeSDLCheck, &QAbstractButton::toggled, m_ui->lineEditSDLPath, &QWidget::setEnabled);
@@ -175,6 +184,14 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
 MinecraftSettingsWidget::~MinecraftSettingsWidget()
 {
     delete m_ui;
+}
+
+void MinecraftSettingsWidget::updateSandboxEnabled()
+{
+    // a saved "on" must stay untickable even if the sandbox became unsupported, or the user is stuck with failing launches
+    const bool on = m_ui->enableSandboxCheck->isChecked();
+    m_ui->enableSandboxCheck->setEnabled(m_sandboxSupported || on);
+    m_ui->sandboxBlockNetworkCheck->setEnabled(on && m_sandboxSupported);
 }
 
 void MinecraftSettingsWidget::loadSettings()
@@ -250,6 +267,12 @@ void MinecraftSettingsWidget::loadSettings()
 #else
     m_ui->lineEditSDLPath->setPlaceholderText(tr("Path to %1 library file").arg(BuildConfig.SDL_LIBRARY_NAME));
 #endif
+
+    // Sandbox
+    m_ui->sandboxGroupBox->setChecked(m_instance == nullptr || settings->get("OverrideSandbox").toBool());
+    m_ui->enableSandboxCheck->setChecked(settings->get("SandboxEnabled").toBool());
+    m_ui->sandboxBlockNetworkCheck->setChecked(settings->get("SandboxBlockNetwork").toBool());
+    updateSandboxEnabled();
 
     // Performance
     m_ui->perfomanceGroupBox->setChecked(m_instance == nullptr || settings->get("OverridePerformance").toBool());
@@ -427,6 +450,19 @@ void MinecraftSettingsWidget::saveSettings()
         settings->reset("CustomOpenALPath");
         settings->reset("UseNativeSDL");
         settings->reset("CustomSDLPath");
+    }
+
+    // Sandbox
+    bool sandbox = m_instance == nullptr || m_ui->sandboxGroupBox->isChecked();
+    if (m_instance != nullptr) {
+        settings->set("OverrideSandbox", sandbox);
+    }
+    if (sandbox) {
+        settings->set("SandboxEnabled", m_ui->enableSandboxCheck->isChecked());
+        settings->set("SandboxBlockNetwork", m_ui->sandboxBlockNetworkCheck->isChecked());
+    } else {
+        settings->reset("SandboxEnabled");
+        settings->reset("SandboxBlockNetwork");
     }
 
     // Performance

@@ -794,6 +794,61 @@ It is most likely you will need to change the path - please refer to the mod's w
             </widget>
            </item>
            <item>
+            <widget class="QGroupBox" name="sandboxGroupBox">
+             <property name="title">
+              <string>Sandbo&amp;x</string>
+             </property>
+             <property name="checkable">
+              <bool>false</bool>
+             </property>
+             <layout class="QVBoxLayout" name="sandboxLayout">
+              <item>
+               <widget class="QCheckBox" name="enableSandboxCheck">
+                <property name="toolTip">
+                 <string>Run the game so it can only write to its own instance folder and cannot read your home folder (SSH keys, browser profiles, other instances).</string>
+                </property>
+                <property name="text">
+                 <string>Enable sandbox</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QCheckBox" name="sandboxBlockNetworkCheck">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="toolTip">
+                 <string>Cut all network access for the game. Multiplayer and online login will not work.</string>
+                </property>
+                <property name="text">
+                 <string>Block network (offline only)</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="sandboxUnavailable">
+                <property name="visible">
+                 <bool>false</bool>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="sandboxNote">
+                <property name="text">
+                 <string>Without "Block network", a mod can still send anything the game can read over the network, including your session token.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer">
              <property name="orientation">
               <enum>Qt::Orientation::Vertical</enum>
