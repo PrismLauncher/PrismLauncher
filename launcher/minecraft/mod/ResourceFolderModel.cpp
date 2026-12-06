@@ -148,11 +148,7 @@ bool ResourceFolderModel::installResource(QString originalPath)
             QFileInfo newPathFileInfo(newPath);
             resource.setFile(newPathFileInfo);
 
-            if (!m_isWatching) {
-                return update();
-            }
-
-            return true;
+            break;
         }
         case ResourceType::FOLDER: {
             if (QFile::exists(newPath)) {
@@ -168,16 +164,17 @@ bool ResourceFolderModel::installResource(QString originalPath)
             QFileInfo newpathInfo(newPath);
             resource.setFile(newpathInfo);
 
-            if (!m_isWatching) {
-                return update();
-            }
-
-            return true;
+            break;
         }
         default:
-            break;
+            return false;
     }
-    return false;
+
+    // The platform can decline a watch even after watching was requested.
+    if (!m_watcher.directories().contains(m_dir.absolutePath())) {
+        update();
+    }
+    return true;
 }
 
 void ResourceFolderModel::installResourceWithFlameMetadata(const QString& path, ModPlatform::IndexedVersion& vers)

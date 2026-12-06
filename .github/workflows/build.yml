@@ -53,7 +53,7 @@ jobs:
       matrix:
         platform: ${{ fromJSON(inputs.beta-platforms-only && '["Linux","Linux-aarch64","macOS"]' || '["Linux","Linux-aarch64","macOS","Windows-MSVC","Windows-MSVC-arm64","Windows-MinGW-w64"]') }}
 
-    runs-on: ${{ fromJSON('{"Linux":"ubuntu-24.04","Linux-aarch64":"ubuntu-24.04-arm","macOS":"macos-26","Windows-MSVC":"windows-2022","Windows-MSVC-arm64":"windows-11-arm","Windows-MinGW-w64":"windows-2022"}')[matrix.platform] }}
+    runs-on: ${{ fromJSON('{"Linux":"ubuntu-24.04","Linux-aarch64":"ubuntu-24.04-arm","macOS":"macos-15-intel","Windows-MSVC":"windows-2022","Windows-MSVC-arm64":"windows-11-arm","Windows-MinGW-w64":"windows-2022"}')[matrix.platform] }}
 
     defaults:
       run:
