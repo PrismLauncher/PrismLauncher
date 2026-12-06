@@ -44,20 +44,11 @@
 // or https://github.com/PrismLauncher/PrismLauncher/issues/490
 static const QStringList S_NATIVE_STYLES{ "windows11", "windowsvista", "macos", "system", "windows" };
 
-SystemTheme::SystemTheme(const QString& styleName, const QPalette& defaultPalette, bool isDefaultTheme)
-{
-    m_themeName = isDefaultTheme ? "system" : styleName;
-    m_widgetTheme = styleName;
-    // NOTE: SystemTheme is reconstructed on page refresh. We can't accurately determine the system palette here
-    // See also S_NATIVE_STYLES comment
-    if (S_NATIVE_STYLES.contains(m_themeName)) {
-        m_colorPalette = defaultPalette;
-    } else {
-        auto style = QStyleFactory::create(styleName);
-        m_colorPalette = style != nullptr ? style->standardPalette() : defaultPalette;
-        delete style;
-    }
-}
+SystemTheme::SystemTheme(QString styleName, QPalette defaultPalette, bool isDefaultTheme)
+    : m_defaultPalette(std::move(defaultPalette))
+    , m_widgetTheme(std::move(styleName))
+    , m_themeName(isDefaultTheme ? "system" : m_widgetTheme)
+{}
 
 void SystemTheme::apply(bool initial)
 {
@@ -114,7 +105,15 @@ QString SystemTheme::qtTheme()
 
 QPalette SystemTheme::colorScheme()
 {
-    return m_colorPalette;
+    if (!m_colorPalette.has_value()) {
+        if (S_NATIVE_STYLES.contains(m_themeName)) {
+            m_colorPalette = m_defaultPalette;
+        } else {
+            std::unique_ptr<QStyle> style(QStyleFactory::create(m_widgetTheme));
+            m_colorPalette = style != nullptr ? style->standardPalette() : m_defaultPalette;
+        }
+    }
+    return m_colorPalette.value();
 }
 
 QString SystemTheme::appStyleSheet()
