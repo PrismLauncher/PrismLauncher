@@ -34,11 +34,13 @@
  */
 #pragma once
 
+#include <optional>
+
 #include "ITheme.h"
 
 class SystemTheme : public ITheme {
    public:
-    SystemTheme(const QString& styleName, const QPalette& defaultPalette, bool isDefaultTheme);
+    SystemTheme(QString styleName, QPalette defaultPalette, bool isDefaultTheme);
     virtual ~SystemTheme() {}
     void apply(bool initial) override;
 
@@ -53,7 +55,8 @@ class SystemTheme : public ITheme {
     QColor fadeColor() override;
 
    private:
-    QPalette m_colorPalette;
+    std::optional<QPalette> m_colorPalette;
+    QPalette m_defaultPalette;
     QString m_widgetTheme;
     QString m_themeName;
 };
