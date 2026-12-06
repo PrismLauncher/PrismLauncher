@@ -253,6 +253,9 @@ set(MINECRAFT_SOURCES
     minecraft/launch/ExtractNatives.h
     minecraft/launch/LauncherPartLaunch.cpp
     minecraft/launch/LauncherPartLaunch.h
+    minecraft/launch/Sandbox.cpp
+    minecraft/launch/Sandbox.h
+    minecraft/launch/SandboxWin.cpp
     minecraft/launch/MinecraftTarget.cpp
     minecraft/launch/MinecraftTarget.h
     minecraft/launch/PrintInstanceInfo.cpp
@@ -1313,6 +1316,11 @@ target_link_libraries(Launcher_logic
 )
 if (TARGET ${Launcher_QT_DBUS})
     target_compile_definitions(Launcher_logic PUBLIC WITH_QTDBUS)
+endif()
+
+if(WIN32)
+    # AppContainer sandbox (minecraft/launch/SandboxWin.cpp)
+    target_link_libraries(Launcher_logic userenv advapi32)
 endif()
 
 if(APPLE)
