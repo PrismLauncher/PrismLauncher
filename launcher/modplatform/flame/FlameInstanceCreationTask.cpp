@@ -433,12 +433,9 @@ void FlameCreationTask::createInstance()
         logWarning(tr("Mysterious trailing dots removed from Minecraft version while importing pack."));
     }
 
-    {
-        SettingsObject::Lock lock(m_newInstance->settings());
-        auto* components = m_newInstance->getPackProfile();
-        components->buildingFromScratch();
-        components->setComponentVersion("net.minecraft", mcVersion, true);
-    }
+    auto* components = m_newInstance->getPackProfile();
+    components->buildingFromScratch();
+    components->setComponentVersion("net.minecraft", mcVersion, true);
 
     m_loaderType = selectedLoader;
     if (m_loaderType.isValid()) {
@@ -509,8 +506,8 @@ void FlameCreationTask::onLoaderListLoaded()
 
 void FlameCreationTask::continueCreateInstance(const QString& loaderVersion)
 {
+    SettingsObject::Lock lock(m_newInstance->settings());
     if (!m_loaderUid.isEmpty() && !loaderVersion.isEmpty()) {
-        SettingsObject::Lock lock(m_newInstance->settings());
         m_newInstance->getPackProfile()->setComponentVersion(m_loaderUid, loaderVersion);
     }
 

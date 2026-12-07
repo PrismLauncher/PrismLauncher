@@ -810,8 +810,7 @@ void PackInstallTask::downloadMods()
 
             // Download after Forge handling, to avoid downloading Forge twice.
             qDebug() << "Will download" << url << "to" << path;
-            m_modsToCopy.remove(entry->getFullPath());
-            m_modsToCopy.insert(entry->getFullPath(), path);
+            m_modsToCopy[entry->getFullPath()] = path;
         }
     }
     if (!blockedMods.isEmpty()) {
@@ -886,8 +885,7 @@ void PackInstallTask::downloadMods()
                         m_jarmods.push_back(path);
                     }
 
-                    m_modsToCopy.remove(blocked.localPath);
-                    m_modsToCopy.insert(blocked.localPath, path);
+                    m_modsToCopy[blocked.localPath] = path;
                 }
             }
         } else {
@@ -1027,7 +1025,16 @@ void PackInstallTask::install()
         components->setComponentVersion("net.minecraft", m_version.minecraft, true);
     }
 
-    m_loaderUid = m_version.loader.type.componentId().value_or(QString());
+    if (m_version.loader.type.isValid()) {
+        auto componentId = m_version.loader.type.componentId();
+        if (componentId.has_value()) {
+            emitFailed(tr("Failed to map loader %1 to componentId").arg(m_version.loader.type.toString()));
+            return;
+        }
+        m_loaderUid = componentId.value();
+    } else {
+        m_loaderUid.clear();
+    }
 
     if (m_loaderUid.isEmpty()) {
         finishInstall({});
