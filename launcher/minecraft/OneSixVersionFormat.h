@@ -27,8 +27,4 @@ class OneSixVersionFormat {
     // new jar mods derived from libraries
     static Result<LibraryPtr> jarModFromJson(ProblemContainer& problems, const QJsonObject& libObj, const QString& filename);
     static QJsonObject jarModtoJson(Library* jarmod);
-
-    // mods, also derived from libraries
-    static Result<LibraryPtr> modFromJson(ProblemContainer& problems, const QJsonObject& libObj, const QString& filename);
-    static QJsonObject modtoJson(Library* jarmod);
 };

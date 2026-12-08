@@ -134,9 +134,6 @@ class VersionFile : public ProblemContainer {
     /// Prism Launcher: list of jar mods added to this version
     QList<LibraryPtr> jarMods;
 
-    /// Prism Launcher: list of mods added to this version
-    QList<LibraryPtr> mods;
-
     /**
      * Prism Launcher: set of packages this depends on
      * NOTE: this is shared with the meta format!!!

@@ -165,17 +165,6 @@ Result<VersionFilePtr> OneSixVersionFormat::versionFileFromJson(const QJsonDocum
         }
     }
 
-    if (root.contains("mods")) {
-        TRY_INTO(const auto& arr, requireArray(root.value("mods")))
-        for (auto libVal : arr) {
-            // parse the jarmod
-            TRY_INTO(const auto& lib, requireObject(libVal).and_then(
-                                          [&out, filename](const auto& v) { return OneSixVersionFormat::modFromJson(*out, v, filename); }))
-            // and add to jar mods
-            out->mods.append(lib);
-        }
-    }
-
     auto readLibs = [&root, &out, &filename](const char* which, QList<LibraryPtr>& outList) -> Result<> {
         TRY_INTO(const auto& arr, requireArray(root.value(which)))
         for (auto libVal : arr) {
@@ -340,13 +329,6 @@ QJsonDocument OneSixVersionFormat::versionFileToJson(const VersionFilePtr& patch
         }
         root.insert("jarMods", array);
     }
-    if (!patch->mods.isEmpty()) {
-        QJsonArray array;
-        for (const auto& value : patch->jarMods) {
-            array.append(OneSixVersionFormat::modtoJson(value.get()));
-        }
-        root.insert("mods", array);
-    }
     if (!patch->m_requires.empty()) {
         Meta::serializeRequires(root, &patch->m_requires, "requires");
     }
@@ -403,16 +385,6 @@ Result<LibraryPtr> OneSixVersionFormat::jarModFromJson(ProblemContainer& problem
 }
 
 QJsonObject OneSixVersionFormat::jarModtoJson(Library* jarmod)
-{
-    return libraryToJson(jarmod);
-}
-
-Result<LibraryPtr> OneSixVersionFormat::modFromJson(ProblemContainer& problems, const QJsonObject& libObj, const QString& filename)
-{
-    return libraryFromJson(problems, libObj, filename);
-}
-
-QJsonObject OneSixVersionFormat::modtoJson(Library* jarmod)
 {
     return libraryToJson(jarmod);
 }
