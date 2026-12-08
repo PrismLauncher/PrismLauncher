@@ -38,6 +38,7 @@
 
 class DarkTheme : public FusionTheme {
    public:
+    DarkTheme(QPalette systemPalette) : m_systemPalette(std::move(systemPalette)) {}
     virtual ~DarkTheme() {}
 
     QString id() override;
@@ -48,4 +49,7 @@ class DarkTheme : public FusionTheme {
     QPalette colorScheme() override;
     double fadeAmount() override;
     QColor fadeColor() override;
+
+   private:
+    QPalette m_systemPalette;
 };
