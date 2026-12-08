@@ -11,7 +11,7 @@
 class OneSixVersionFormat {
    public:
     // version files / profile patches
-    static Result<VersionFilePtr> versionFileFromJson(const QJsonDocument& doc, const QString& filename, bool requireOrder);
+    static Result<VersionFilePtr> versionFileFromJson(const QJsonDocument& doc, const QString& filename);
     static QJsonDocument versionFileToJson(const VersionFilePtr& patch);
 
     // libraries

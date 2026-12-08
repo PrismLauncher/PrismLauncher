@@ -56,9 +56,9 @@ VersionFilePtr createErrorVersionFile(QString fileId, QString filepath, const QS
     return outError;
 }
 
-VersionFilePtr guardedParseJson(const QJsonDocument& doc, const QString& fileId, const QString& filepath, const bool& requireOrder)
+VersionFilePtr guardedParseJson(const QJsonDocument& doc, const QString& fileId, const QString& filepath)
 {
-    auto res = OneSixVersionFormat::versionFileFromJson(doc, filepath, requireOrder);
+    auto res = OneSixVersionFormat::versionFileFromJson(doc, filepath);
     if (!res) {
         return createErrorVersionFile(fileId, filepath, res.error());
     }
@@ -68,7 +68,7 @@ VersionFilePtr guardedParseJson(const QJsonDocument& doc, const QString& fileId,
 }  // namespace
 namespace ProfileUtils {
 
-VersionFilePtr parseJsonFile(const QFileInfo& fileInfo, const bool requireOrder)
+VersionFilePtr parseJsonFile(const QFileInfo& fileInfo)
 {
     QFile file(fileInfo.absoluteFilePath());
     if (!file.open(QFile::ReadOnly)) {
@@ -96,7 +96,7 @@ VersionFilePtr parseJsonFile(const QFileInfo& fileInfo, const bool requireOrder)
                             .arg(column);
         return createErrorVersionFile(fileInfo.completeBaseName(), fileInfo.absoluteFilePath(), errorStr);
     }
-    return guardedParseJson(doc, fileInfo.completeBaseName(), fileInfo.absoluteFilePath(), requireOrder);
+    return guardedParseJson(doc, fileInfo.completeBaseName(), fileInfo.absoluteFilePath());
 }
 
 bool saveJsonFile(const QJsonDocument& doc, const QString& filename)

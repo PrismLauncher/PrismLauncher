@@ -700,7 +700,7 @@ bool PackProfile::installComponents(QStringList selectedFiles)
     for (const QString& source : selectedFiles) {
         const QFileInfo sourceInfo(source);
 
-        auto versionFile = ProfileUtils::parseJsonFile(sourceInfo, false);
+        auto versionFile = ProfileUtils::parseJsonFile(sourceInfo);
         const QString target = FS::PathCombine(patchDir, versionFile->uid + ".json");
 
         if (!QFile::copy(source, target)) {

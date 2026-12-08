@@ -65,9 +65,6 @@ class VersionFile : public ProblemContainer {
     void applyTo(LaunchProfile* profile, const RuntimeContext& runtimeContext);
 
    public: /* data */
-    /// Prism Launcher: order hint for this version file if no explicit order is set
-    int order = 0;
-
     /// Prism Launcher: human readable name of this package
     QString name;
 

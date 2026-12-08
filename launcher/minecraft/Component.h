@@ -66,10 +66,6 @@ class Component : public QObject, public ProblemProvider {
     bool isCustom();
     bool isVersionChangeable() const;
 
-    // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
-    void setOrder(int order);
-    int getOrder();
-
     QString getID();
     QString getName();
     QString getVersion();
@@ -128,10 +124,6 @@ class Component : public QObject, public ProblemProvider {
     /// if true, the component is volatile and may be automatically removed when no longer needed
     bool m_cachedVolatile = false;
     // END: persistent component list properties
-
-    // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
-    bool m_orderOverride = false;
-    int m_order = 0;
 
     // load state
     std::shared_ptr<Meta::Version> m_metaVersion;
