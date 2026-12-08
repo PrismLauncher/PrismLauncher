@@ -149,6 +149,8 @@ class VersionFile : public ProblemContainer {
     /// is volatile -- may be removed as soon as it is no longer needed by something else
     bool m_volatile = false;
 
+    // FIXME: this doesn't belong here
+    // runtimes inside a version/component file doesn't mean anything, we just reuse the same schema for parsing the list of Java runtimes
     QList<Java::MetadataPtr> runtimes;
 
    public:
