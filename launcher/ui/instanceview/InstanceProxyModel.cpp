@@ -19,6 +19,8 @@
 #include <icons/IconList.h>
 #include "Application.h"
 #include "InstanceView.h"
+#include "config/GlobalConfig.h"
+#include "config/InstanceConfig.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
 #include "modplatform/ModIndex.h"
@@ -77,9 +79,9 @@ bool InstanceProxyModel::subSortLessThan(const QModelIndex& left, const QModelIn
 {
     auto* pdataLeft = static_cast<BaseInstance*>(left.internalPointer());
     auto* pdataRight = static_cast<BaseInstance*>(right.internalPointer());
-    QString sortMode = APPLICATION->settings()->get("InstSortMode").toString();
+    QString sortMode = APPLICATION->config()->instSortMode;
     if (sortMode == "LastLaunch") {
-        return pdataLeft->lastLaunch() > pdataRight->lastLaunch();
+        return pdataLeft->config()->lastLaunchTime > pdataRight->config()->lastLaunchTime;
     }
     if (sortMode == "Playtime") {
         if (pdataLeft->totalTimePlayed() == pdataRight->totalTimePlayed()) {

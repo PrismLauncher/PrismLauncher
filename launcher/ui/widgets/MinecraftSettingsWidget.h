@@ -43,6 +43,7 @@
 #include "JavaSettingsWidget.h"
 #include "minecraft/MinecraftInstance.h"
 
+struct InstanceConfig;
 struct ModLoaderType;
 class QCheckBox;
 
@@ -60,8 +61,13 @@ class MinecraftSettingsWidget : public QWidget {
     void saveSettings();
 
    private:
+    template <typename T>
+    void loadSettingsFrom(const T& conf, const GlobalConfig& global);
+    template <typename T>
+    void saveSettingsTo(T& conf) const;
+
     void openGlobalSettings();
-    void updateAccountsMenu(SettingsObject& settings) const;
+    void updateAccountsMenu(const InstanceConfig& conf) const;
     bool isQuickPlaySupported();
     void saveSelectedLoaders();
     void saveDataPacksPath();

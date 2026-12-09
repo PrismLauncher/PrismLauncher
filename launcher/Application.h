@@ -51,6 +51,7 @@
 
 #include "minecraft/auth/MinecraftAccount.h"
 
+class GlobalConfigHolder;
 class LaunchController;
 class LocalPeer;
 class InstanceWindow;
@@ -59,7 +60,6 @@ class ViewLogWindow;
 class GenericPageProvider;
 class QFile;
 class HttpMetaCache;
-class SettingsObject;
 class InstanceList;
 class AccountList;
 class IconList;
@@ -116,7 +116,7 @@ class Application : public QApplication {
 
     bool event(QEvent* event) override;
 
-    SettingsObject* settings() const { return m_settings.get(); }
+    GlobalConfigHolder& config() { return *m_config; }
 
     static QIcon logo();
 
@@ -248,7 +248,7 @@ class Application : public QApplication {
     std::unique_ptr<HttpMetaCache> m_metacache;
     std::unique_ptr<Meta::Index> m_metadataIndex;
 
-    std::unique_ptr<SettingsObject> m_settings;
+    std::unique_ptr<GlobalConfigHolder> m_config;
     std::unique_ptr<InstanceList> m_instances;
     std::unique_ptr<IconList> m_icons;
     std::unique_ptr<JavaInstallList> m_javalist;
