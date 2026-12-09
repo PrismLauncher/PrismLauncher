@@ -10,7 +10,7 @@ runs:
       run: |
         sudo apt-get -y update
         sudo apt-get -y install \
-          dpkg-dev \
+          dpkg-dev mono-complete \
           ninja-build extra-cmake-modules pkg-config scdoc \
           gamemode-dev libxcb-cursor-dev
 

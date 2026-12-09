@@ -113,6 +113,31 @@ runs:
 
         echo "VCPKG_TRIPLET=$vcpkg_arch-$vcpkg_platform" >> "$GITHUB_ENV"
 
+    - name: Setup vcpkg cache
+      # FIXME(@getchoo): `mono $nuget` doesn't work on ARM Linux
+      # Probably because $nuget is an x86 binary. `dotnet` doesn't work here either. Womp womp
+      if: ${{ inputs.build-type == 'Debug' && (runner.os != 'Linux' || runner.arch == 'X64') }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        FEED_URL: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+      run: |
+        nuget="$(vcpkg fetch nuget | tail -n 1)"
+
+        ${{ runner.os != 'Windows' && 'mono "$nuget"' || '"$nuget"' }} \
+          sources add \
+          -Source "$FEED_URL" \
+          -StorePasswordInClearText \
+          -Name GitHubPackages \
+          -UserName "$GITHUB_REPOSITORY_OWNER" \
+          -Password "$GITHUB_TOKEN"
+
+        ${{ runner.os != 'Windows' && 'mono "$nuget"' || '"$nuget"' }} \
+          setapikey "$GITHUB_TOKEN" \
+          -Source "$FEED_URL"
+
+        echo "VCPKG_BINARY_SOURCES=clear;nuget,$FEED_URL,readwrite" >> "$GITHUB_ENV"
+
   # old python versions detect 7z files as zip, breaking aqtinstall. see https://github.com/miurahr/aqtinstall/issues/1042
     - name: Update Python
       if: ${{ inputs.msystem == '' }}
