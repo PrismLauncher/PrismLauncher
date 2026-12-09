@@ -44,6 +44,8 @@
 #include "MessageLevel.h"
 #include "QObjectPtr.h"
 #include "SysInfo.h"
+#include "config/GlobalConfig.h"
+#include "config/InstanceConfig.h"
 #include "java/JavaInstall.h"
 #include "java/JavaInstallList.h"
 #include "java/JavaUtils.h"
@@ -63,23 +65,22 @@ AutoInstallJava::AutoInstallJava(LaunchTask* parent)
 
 void AutoInstallJava::executeTask()
 {
-    auto* settings = m_instance->settings();
+    const auto& conf = *m_instance->config();
 
-    const auto autoSwitch = APPLICATION->settings()->get("AutomaticJavaSwitch").toBool();
-    const auto autoDownload = APPLICATION->settings()->get("AutomaticJavaDownload").toBool();
-    const auto alreadyHasJava = settings->get("OverrideJavaLocation").toBool() && QFileInfo::exists(settings->get("JavaPath").toString());
+    const auto autoSwitch = APPLICATION->config()->automaticJavaSwitch;
+    const auto autoDownload = APPLICATION->config()->automaticJavaDownload;
+    const auto alreadyHasJava = conf.javaInstallation.has_value() && QFileInfo::exists(conf.javaInstallation->path);
     // Only auto-update if:
-    const auto autoUpdate = APPLICATION->settings()->get("AutomaticJavaUpdate").toBool() &&  // It has been explicitly enabled
-                            autoDownload &&                                                  // We are allowed to download Java
-                            settings->get("AutomaticJava").toBool();  // This launch step has (probably) ran before and installed Java
+    const auto autoUpdate = APPLICATION->config()->automaticJavaUpdate &&  // It has been explicitly enabled
+                            autoDownload &&                                // We are allowed to download Java
+                            conf.automaticJava;                            // This launch step has (probably) ran before and installed Java
     m_shouldCheckForUpdate = autoUpdate;
     if (!autoSwitch || (alreadyHasJava && !autoUpdate)) {
-        emitSucceeded();
         return;
     }
     auto* packProfile = m_instance->getPackProfile();
     auto compatibleJavaMajors = packProfile->getProfile()->getCompatibleJavaMajors();
-    auto pinnedJavas = Json::toMap(APPLICATION->settings()->get("PinnedJavaPaths").toString());
+    auto pinnedJavas = APPLICATION->config()->pinnedJavaPaths;
 
     // java installations the user pinned to a specific major in the global settings win over
     // both the detected installations and the Mojang downloads
@@ -171,10 +172,12 @@ void AutoInstallJava::executeTask()
 
 void AutoInstallJava::setJavaPath(QString path)
 {
-    auto* settings = m_instance->settings();
-    settings->set("OverrideJavaLocation", true);
-    settings->set("JavaPath", path);
-    settings->set("AutomaticJava", true);
+    auto& conf = m_instance->config().update();
+    if (!conf.javaInstallation.has_value()) {
+        conf.javaInstallation = GlobalConfig::JavaInstallationOverrides{};
+    }
+    conf.javaInstallation->path = std::move(path);
+    conf.automaticJava = true;
     emit logLine(tr("Compatible Java found at: %1.").arg(path), MessageLevel::Launcher);
     emitSucceeded();
 }
@@ -208,7 +211,7 @@ void AutoInstallJava::downloadJava(Meta::Version::Ptr version, QString javaName)
             auto deletePath = [finalPath] { FS::deletePath(finalPath); };
 
             if (m_shouldCheckForUpdate && QFileInfo::exists(finalPath)) {
-                const auto hashes = Json::toMap(APPLICATION->settings()->get("AutomaticJavaHashes").toString());
+                const auto& hashes = APPLICATION->config()->automaticJavaHashes;
                 const auto hash = hashes.value(java->m_name).toString();
                 // No update available
                 if (hash == java->checksumHash) {
@@ -248,9 +251,8 @@ void AutoInstallJava::downloadJava(Meta::Version::Ptr version, QString javaName)
             });
             connect(m_current_task.get(), &Task::aborted, this, deletePath);
             connect(m_current_task.get(), &Task::succeeded, this, [this, name = java->m_name, hash = java->checksumHash] {
-                auto hashes = Json::toMap(APPLICATION->settings()->get("AutomaticJavaHashes").toString());
+                auto& hashes = APPLICATION->config().update().automaticJavaHashes;
                 hashes[name] = hash;
-                APPLICATION->settings()->set("AutomaticJavaHashes", Json::fromMap(hashes));
                 setJavaPathFromPartial();
             });
             connect(m_current_task.get(), &Task::failed, this, &AutoInstallJava::tryNextMajorJava);
