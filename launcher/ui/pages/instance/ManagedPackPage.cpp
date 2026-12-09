@@ -286,6 +286,7 @@ void ManagedPackPage::onUpdateTaskCompleted(bool didSucceed) const
     if (didSucceed) {
         if (m_instanceWindow != nullptr) {
             m_instanceWindow->close();
+            APPLICATION->showInstanceWindow(dynamic_cast<MinecraftInstance*>(m_inst), "managed_pack");
         }
 
         CustomMessageBox::selectable(nullptr, tr("Update Successful"),
