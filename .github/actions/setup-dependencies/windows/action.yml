@@ -25,14 +25,6 @@ runs:
       with:
         arch: ${{ inputs.vcvars-arch }}
 
-    - name: Setup Java (MSVC)
-      uses: actions/setup-java@v6.3.0
-      with:
-        # NOTE(@getchoo): We should probably stay on Zulu.
-        # Temurin doesn't have Java 17 builds for WoA
-        distribution: zulu
-        java-version: 17
-
     - name: Setup MSYS2 (MinGW)
       if: ${{ inputs.msystem != '' }}
       uses: msys2/setup-msys2@v2.34.0
