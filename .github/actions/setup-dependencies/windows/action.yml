@@ -31,10 +31,9 @@ runs:
       with:
         msystem: ${{ inputs.msystem }}
         update: true
-        install: >-
-          git
         pacboy: >-
           toolchain:p
+          git:p
           ccache:p
           cmake:p
 
