@@ -37,7 +37,6 @@ runs:
           toolchain:p
           ccache:p
           cmake:p
-          ninja:p
 
     - name: List pacman packages (MinGW)
       if: ${{ inputs.msystem != '' }}
