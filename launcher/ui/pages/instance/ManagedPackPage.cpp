@@ -26,7 +26,7 @@
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/ProgressDialog.h"
 
-ManagedPackPage* ManagedPackPage::createPage(BaseInstance* inst, const QString& type, QWidget* parent)
+ManagedPackPage* ManagedPackPage::createPage(MinecraftInstance* inst, const QString& type, QWidget* parent)
 {
     if (type == "modrinth") {
         return new ModrinthManagedPackPage(inst, nullptr, parent);
@@ -38,7 +38,7 @@ ManagedPackPage* ManagedPackPage::createPage(BaseInstance* inst, const QString& 
     return new GenericManagedPackPage(inst, nullptr, parent);
 }
 
-ManagedPackPage::ManagedPackPage(BaseInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
+ManagedPackPage::ManagedPackPage(MinecraftInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
     : QWidget(parent), m_instanceWindow(instanceWindow), ui(new Ui::ManagedPackPage), m_inst(inst)
 {
     Q_ASSERT(inst);
@@ -192,7 +192,7 @@ void ManagedPackPage::setFailState()
     ui->reloadButton->setVisible(true);
 }
 
-ModrinthManagedPackPage::ModrinthManagedPackPage(BaseInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
+ModrinthManagedPackPage::ModrinthManagedPackPage(MinecraftInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
     : ManagedPackPage(inst, instanceWindow, parent)
 {
     Q_ASSERT(inst->isManagedPack());
@@ -286,7 +286,7 @@ void ManagedPackPage::onUpdateTaskCompleted(bool didSucceed) const
     if (didSucceed) {
         if (m_instanceWindow != nullptr) {
             m_instanceWindow->close();
-            APPLICATION->showInstanceWindow(dynamic_cast<MinecraftInstance*>(m_inst), "managed_pack");
+            APPLICATION->showInstanceWindow(m_inst, "managed_pack");
         }
 
         CustomMessageBox::selectable(nullptr, tr("Update Successful"),
@@ -331,7 +331,7 @@ void ModrinthManagedPackPage::updateFromFile()
 }
 
 // FLAME
-FlameManagedPackPage::FlameManagedPackPage(BaseInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
+FlameManagedPackPage::FlameManagedPackPage(MinecraftInstance* inst, InstanceWindow* instanceWindow, QWidget* parent)
     : ManagedPackPage(inst, instanceWindow, parent)
 {
     Q_ASSERT(inst->isManagedPack());
