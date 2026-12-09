@@ -168,7 +168,7 @@ void ModFolderPage::removeItems(const QItemSelection& selection)
     }
 
     if (gameRunning) {
-        text += "\n\nMinecraft is currently running, so removing mods could cause crashes!";
+        text += "\n\n" + tr("Minecraft is currently running, so removing mods could cause crashes!");
     }
 
     if (!text.isEmpty()) {

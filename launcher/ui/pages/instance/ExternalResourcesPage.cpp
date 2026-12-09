@@ -289,7 +289,8 @@ void ExternalResourcesPage::removeItems(const QItemSelection& selection)
 
     if (gameRunning) {
         text +=
-            "\n\nMinecraft is currently running, so removing certain files is not advised since it could cause crashing or other issues!";
+            "\n\n" +
+            tr("Minecraft is currently running, so removing certain files is not advised since it could cause crashing or other issues!");
     }
 
     if (!text.isEmpty()) {
