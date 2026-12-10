@@ -85,7 +85,9 @@ void LookupServerAddress::on_dnsLookupFinished()
 void LookupServerAddress::resolve(const QString& address, quint16 port)
 {
     m_output->address = address;
-    m_output->port = port;
+    if (port != m_output->port.value_or(25565)) {
+        m_output->port = port;
+    }
 
     m_dnsLookup->deleteLater();
     emitSucceeded();
