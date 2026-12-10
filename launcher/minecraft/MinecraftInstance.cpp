@@ -40,6 +40,8 @@
 #include "BuildConfig.h"
 #include "Json.h"
 #include "QObjectPtr.h"
+#include "net/ApiRequest.h"
+#include "net/ChecksumValidator.h"
 #include "settings/Setting.h"
 #include "settings/SettingsObject.h"
 
@@ -78,12 +80,12 @@
 
 #include "icons/IconList.h"
 
+#include "mod/DataPackFolderModel.h"
 #include "mod/Mod.h"
 #include "mod/ModFolderModel.h"
 #include "mod/ResourcePackFolderModel.h"
 #include "mod/ShaderPackFolderModel.h"
 #include "mod/TexturePackFolderModel.h"
-#include "mod/DataPackFolderModel.h"
 
 #include "WorldList.h"
 
@@ -541,6 +543,15 @@ QStringList MinecraftInstance::extraArguments()
 
         for (const QString& item : addn) {
             list.append(replaceTokensIn(item, tokenMapping));
+        }
+    }
+    const auto logging = m_components->getProfile()->getLogging();
+    if (logging.has_value()) {
+        const auto base = APPLICATION->metacache()->getBasePath("log_configs");
+        const auto path = FS::PathCombine(base, logging->id);
+
+        if (QFile::exists(path)) {
+            list.append(logging->formatArgument(path));
         }
     }
     auto agents = m_components->getProfile()->getAgents();
@@ -1127,9 +1138,33 @@ QString MinecraftInstance::getStatusbarDescription()
     return description;
 }
 
+namespace {
+NetJob::Ptr createLoggingConfigDownloadTask(MinecraftInstance* instance)
+{
+    const auto* components = instance->getPackProfile();
+    const auto profile = components->getProfile();
+    if (!profile->getLogging().has_value()) {
+        return nullptr;
+    }
+
+    const auto& logging = profile->getLogging().value();
+
+    const auto job = makeShared<NetJob>(QObject::tr("Logging config %1").arg(logging.id), APPLICATION->network());
+
+    const auto entry = APPLICATION->metacache()->resolveEntry("log_configs", logging.id);
+    entry->setStale(true);
+
+    const auto dl = Net::ApiRequest::makeCached(logging.url, entry);
+    dl->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, logging.sha1));
+    job->addNetAction(dl);
+
+    return job;
+}
+}  // namespace
+
 QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
 {
-    return {
+    QList<LaunchStep::Ptr> result{
         // create folders
         makeShared<FoldersTask>(this),
         // libraries download
@@ -1139,6 +1174,12 @@ QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
         // assets update
         makeShared<AssetUpdateTask>(this),
     };
+
+    if (const auto loggingConfigDl = createLoggingConfigDownloadTask(this); loggingConfigDl != nullptr) {
+        result.append(loggingConfigDl);
+    }
+
+    return result;
 }
 
 LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, MinecraftTarget::Ptr targetToJoin)
