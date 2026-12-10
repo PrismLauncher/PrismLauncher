@@ -1743,16 +1743,10 @@ InstanceWindow* Application::showInstanceWindow(MinecraftInstance* instance, con
     auto* window = instance->window();
 
     if (window != nullptr) {
-// If the window is minimized, activate and bring it up
-#ifdef Q_OS_MACOS
+        // Restore the window without discarding its maximized or fullscreen state.
         if (window->isMinimized()) {
             window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
         }
-#else
-        if (window->isMinimized()) {
-            window->showNormal();
-        }
-#endif
 
         window->raise();
         window->activateWindow();
