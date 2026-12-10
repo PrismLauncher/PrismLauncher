@@ -73,7 +73,8 @@ class CustomOAuthOobReplyHandler : public QOAuthOobReplyHandler {
     Q_OBJECT
 
    public:
-    explicit CustomOAuthOobReplyHandler(QObject* parent = nullptr) : QOAuthOobReplyHandler(parent)
+    explicit CustomOAuthOobReplyHandler(QString& outError, QObject* parent = nullptr)
+        : QOAuthOobReplyHandler(parent), m_errorMessage{ outError }
     {
         connect(APPLICATION, &Application::oauthReplyRecieved, this, &QOAuthOobReplyHandler::callbackReceived);
     }
@@ -83,11 +84,15 @@ class CustomOAuthOobReplyHandler : public QOAuthOobReplyHandler {
     }
     QString callback() const override { return BuildConfig.LAUNCHER_APP_BINARY_NAME + "://oauth/microsoft"; }
 
+    QString& m_errorMessage;
+
    protected:
     void networkReplyFinished(QNetworkReply* reply) override
     {
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "OAuth2 request failed:" << reply->readAll();
+            const auto response = reply->readAll();
+            m_errorMessage = response;
+            qWarning() << "OAuth2 request failed:" << response;
         }
 
         QOAuthOobReplyHandler::networkReplyFinished(reply);
@@ -98,13 +103,19 @@ class LoggingOAuthHttpServerReplyHandler final : public QOAuthHttpServerReplyHan
     Q_OBJECT
 
    public:
-    explicit LoggingOAuthHttpServerReplyHandler(QObject* parent = nullptr) : QOAuthHttpServerReplyHandler(parent) {}
+    explicit LoggingOAuthHttpServerReplyHandler(QString& outError, QObject* parent = nullptr)
+        : QOAuthHttpServerReplyHandler(parent), m_errorMessage{ outError }
+    {}
+
+    QString& m_errorMessage;
 
    protected:
     void networkReplyFinished(QNetworkReply* reply) override
     {
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << "OAuth2 request failed:" << reply->readAll();
+            const auto response = reply->readAll();
+            m_errorMessage = response;
+            qWarning() << "OAuth2 request failed:" << response;
         }
 
         QOAuthHttpServerReplyHandler::networkReplyFinished(reply);
@@ -117,7 +128,7 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
     if (QCoreApplication::applicationFilePath().startsWith("/tmp/.mount_") || APPLICATION->isPortable() || !isSchemeHandlerRegistered())
 
     {
-        auto replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
+        auto replyHandler = new LoggingOAuthHttpServerReplyHandler(m_errorResponse, this);
         replyHandler->setCallbackText(QString(R"XXX(
     <noscript>
       <meta http-equiv="Refresh" content="0; URL=%1" />
@@ -130,7 +141,7 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
                                           .arg(BuildConfig.LOGIN_CALLBACK_URL));
         m_oauth2.setReplyHandler(replyHandler);
     } else {
-        m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(this));
+        m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(m_errorResponse, this));
     }
     m_oauth2.setAuthorizationUrl(QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize"));
     m_oauth2.setAccessTokenUrl(QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/token"));
@@ -145,18 +156,28 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
         m_data->msaToken.extra = m_oauth2.extraTokens();
         m_data->msaToken.refresh_token = m_oauth2.refreshToken();
         m_data->msaToken.token = m_oauth2.token();
-        emit finished(AccountTaskState::STATE_WORKING, tr("Got MSA token"));
+        emit finished(AccountTaskState::WORKING, tr("Got MSA token"));
     });
     connect(&m_oauth2, &QOAuth2AuthorizationCodeFlow::authorizeWithBrowser, this, &MSAStep::authorizeWithBrowser);
     connect(&m_oauth2, &QOAuth2AuthorizationCodeFlow::requestFailed, this, [this, silent](const QAbstractOAuth2::Error err) {
-        auto state = AccountTaskState::STATE_FAILED_HARD;
+        auto state = AccountTaskState::FAILED_ERROR;
         if (m_oauth2.status() == QAbstractOAuth::Status::Granted || silent) {
             if (err == QAbstractOAuth2::Error::NetworkError) {
-                state = AccountTaskState::STATE_OFFLINE;
-            } else {
-                state = AccountTaskState::STATE_FAILED_SOFT;
+                state = AccountTaskState::FAILED_NETWORK_ERROR;
             }
         }
+
+        // Appears after revoking app access through the Privacy tab
+        // "The request was denied because one or more scopes requested are unauthorized or expired. The user must first sign in and grant
+        // the client application access to the requested scope."
+        const auto expiredMessage1 = QStringLiteral("one or more scopes requested are unauthorized or expired");
+        // Appears after changing the account password
+        // "The user could not be authenticated as the grant is expired. The user must sign in again."
+        const auto expiredMessage2 = QStringLiteral("grant is expired");
+        if (m_errorResponse.contains(expiredMessage1) || m_errorResponse.contains(expiredMessage2)) {
+            state = AccountTaskState::FAILED_EXPIRED_TOKEN;
+        }
+
         auto message = tr("Microsoft user authentication failed.");
         if (silent) {
             message = tr("Failed to refresh token.");
@@ -167,7 +188,7 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
     connect(&m_oauth2, &QOAuth2AuthorizationCodeFlow::error, this,
             [this](const QString& error, const QString& errorDescription, const QUrl& uri) {
                 qWarning() << "Failed to login because" << error << errorDescription;
-                emit finished(AccountTaskState::STATE_FAILED_HARD, errorDescription);
+                emit finished(AccountTaskState::FAILED_ERROR, errorDescription);
             });
 
     connect(&m_oauth2, &QOAuth2AuthorizationCodeFlow::extraTokensChanged, this,
@@ -186,12 +207,12 @@ void MSAStep::perform()
 {
     if (m_silent) {
         if (m_data->msaClientID != m_clientId) {
-            emit finished(AccountTaskState::STATE_DISABLED,
+            emit finished(AccountTaskState::FAILED_UNUSABLE_TOKEN,
                           tr("Microsoft user authentication failed - client identification has changed."));
             return;
         }
         if (m_data->msaToken.refresh_token.isEmpty()) {
-            emit finished(AccountTaskState::STATE_DISABLED, tr("Microsoft user authentication failed - refresh token is empty."));
+            emit finished(AccountTaskState::FAILED_UNUSABLE_TOKEN, tr("Microsoft user authentication failed - refresh token is empty."));
             return;
         }
         m_oauth2.setRefreshToken(m_data->msaToken.refresh_token);
