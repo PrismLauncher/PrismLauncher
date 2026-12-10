@@ -21,8 +21,7 @@ QMessageBox* selectable(QWidget* parent,
                         const QString& text,
                         QMessageBox::Icon icon,
                         QMessageBox::StandardButtons buttons,
-                        QMessageBox::StandardButton defaultButton,
-                        QCheckBox* checkBox)
+                        QMessageBox::StandardButton defaultButton)
 {
     auto* messageBox = new QMessageBox(parent);
     messageBox->setAttribute(Qt::WA_DeleteOnClose);
@@ -30,12 +29,8 @@ QMessageBox* selectable(QWidget* parent,
     messageBox->setText(text);
     messageBox->setStandardButtons(buttons);
     messageBox->setDefaultButton(defaultButton);
-    messageBox->setTextInteractionFlags(Qt::TextSelectableByMouse);
     messageBox->setIcon(icon);
     messageBox->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    if (checkBox) {
-        messageBox->setCheckBox(checkBox);
-    }
 
     return messageBox;
 }
