@@ -70,6 +70,7 @@ class ThemeManager {
     QPalette m_defaultPalette;
     QString m_defaultStyle;
     LogColors m_logColors;
+    const bool m_useWindowFontWeightForButtons;
 
     void initializeThemes();
     void initializeCatPacks();

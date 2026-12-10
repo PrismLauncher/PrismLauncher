@@ -58,6 +58,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());
 
     if (themesOnly) {
+        m_ui->buttonFontWeightCheckBox->hide();
         m_ui->catPackLabel->hide();
         m_ui->catPackComboBox->hide();
         m_ui->catPackFolder->hide();
@@ -99,6 +100,7 @@ AppearanceWidget::~AppearanceWidget()
 void AppearanceWidget::applySettings()
 {
     SettingsObject* settings = APPLICATION->settings();
+    settings->set("UseWindowFontWeightForButtons", m_ui->buttonFontWeightCheckBox->isChecked());
     QString consoleFontFamily = m_ui->consoleFont->currentFont().family();
     settings->set("ConsoleFont", consoleFontFamily);
     settings->set("ConsoleFontSize", m_ui->fontSizeBox->value());
@@ -115,6 +117,7 @@ void AppearanceWidget::applySettings()
 void AppearanceWidget::loadSettings()
 {
     SettingsObject* settings = APPLICATION->settings();
+    m_ui->buttonFontWeightCheckBox->setChecked(settings->get("UseWindowFontWeightForButtons").toBool());
     QString fontFamily = settings->get("ConsoleFont").toString();
     QFont consoleFont(fontFamily);
     m_ui->consoleFont->setCurrentFont(consoleFont);

@@ -35,7 +35,7 @@
 #include "Application.h"
 #include "settings/SettingsObject.h"
 
-ThemeManager::ThemeManager()
+ThemeManager::ThemeManager() : m_useWindowFontWeightForButtons(APPLICATION->settings()->get("UseWindowFontWeightForButtons").toBool())
 {
     QIcon::setFallbackThemeName(QIcon::themeName());
     auto searchPaths = QIcon::themeSearchPaths();
@@ -269,6 +269,15 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
         auto& theme = themeIter->second;
         themeDebugLog() << "applying theme" << theme->name();
         theme->apply(initial);
+        // Changing the Qt style can reset the fonts registered for widget classes.
+        if (m_useWindowFontWeightForButtons) {
+            const auto weight = QApplication::font().weight();
+            for (const auto* widgetClass : { "QPushButton", "QToolButton" }) {
+                auto font = QApplication::font(widgetClass);
+                font.setWeight(weight);
+                QApplication::setFont(font, widgetClass);
+            }
+        }
         setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color());
 
         m_logColors = theme->logColorScheme();

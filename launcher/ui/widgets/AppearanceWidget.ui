@@ -132,6 +132,13 @@
         </item>
        </layout>
       </item>
+      <item>
+       <widget class="QCheckBox" name="buttonFontWeightCheckBox">
+        <property name="text">
+         <string>Match button font weight to window text (requires restart)</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
@@ -640,6 +647,7 @@
   <tabstop>catPackComboBox</tabstop>
   <tabstop>catPackFolder</tabstop>
   <tabstop>reloadThemesButton</tabstop>
+  <tabstop>buttonFontWeightCheckBox</tabstop>
   <tabstop>consoleFont</tabstop>
   <tabstop>fontSizeBox</tabstop>
   <tabstop>enableCatCheckBox</tabstop>
