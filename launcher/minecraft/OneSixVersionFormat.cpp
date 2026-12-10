@@ -81,7 +81,7 @@ QJsonObject OneSixVersionFormat::libraryToJson(Library* library)
     return libRoot;
 }
 
-Result<VersionFilePtr> OneSixVersionFormat::versionFileFromJson(const QJsonDocument& doc, const QString& filename, const bool requireOrder)
+Result<VersionFilePtr> OneSixVersionFormat::versionFileFromJson(const QJsonDocument& doc, const QString& filename)
 {
     auto out = std::make_shared<VersionFile>();
     if (doc.isEmpty() || doc.isNull()) {
@@ -94,15 +94,6 @@ Result<VersionFilePtr> OneSixVersionFormat::versionFileFromJson(const QJsonDocum
     QJsonObject root = doc.object();
 
     TRY(Meta::parseFormatVersion(root, false))
-
-    if (requireOrder) {
-        if (root.contains("order")) {
-            TRY_INTO(out->order, requireInteger(root.value("order")))
-        } else {
-            // FIXME: evaluate if we don't want to return unexpected
-            qCritical() << filename << "doesn't contain an order field";
-        }
-    }
 
     out->name = root.value("name").toString();
 
@@ -171,17 +162,6 @@ Result<VersionFilePtr> OneSixVersionFormat::versionFileFromJson(const QJsonDocum
             }))
             // and add to jar mods
             out->jarMods.append(lib);
-        }
-    }
-
-    if (root.contains("mods")) {
-        TRY_INTO(const auto& arr, requireArray(root.value("mods")))
-        for (auto libVal : arr) {
-            // parse the jarmod
-            TRY_INTO(const auto& lib, requireObject(libVal).and_then(
-                                          [&out, filename](const auto& v) { return OneSixVersionFormat::modFromJson(*out, v, filename); }))
-            // and add to jar mods
-            out->mods.append(lib);
         }
     }
 
@@ -349,13 +329,6 @@ QJsonDocument OneSixVersionFormat::versionFileToJson(const VersionFilePtr& patch
         }
         root.insert("jarMods", array);
     }
-    if (!patch->mods.isEmpty()) {
-        QJsonArray array;
-        for (const auto& value : patch->jarMods) {
-            array.append(OneSixVersionFormat::modtoJson(value.get()));
-        }
-        root.insert("mods", array);
-    }
     if (!patch->m_requires.empty()) {
         Meta::serializeRequires(root, &patch->m_requires, "requires");
     }
@@ -412,16 +385,6 @@ Result<LibraryPtr> OneSixVersionFormat::jarModFromJson(ProblemContainer& problem
 }
 
 QJsonObject OneSixVersionFormat::jarModtoJson(Library* jarmod)
-{
-    return libraryToJson(jarmod);
-}
-
-Result<LibraryPtr> OneSixVersionFormat::modFromJson(ProblemContainer& problems, const QJsonObject& libObj, const QString& filename)
-{
-    return libraryFromJson(problems, libObj, filename);
-}
-
-QJsonObject OneSixVersionFormat::modtoJson(Library* jarmod)
 {
     return libraryToJson(jarmod);
 }

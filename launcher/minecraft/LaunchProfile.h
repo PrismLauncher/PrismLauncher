@@ -54,7 +54,6 @@ class LaunchProfile : public ProblemProvider {
     void applyTraits(const QSet<QString>& traits);
     void applyTweakers(const QStringList& tweakers);
     void applyJarMods(const QList<LibraryPtr>& jarMods);
-    void applyMods(const QList<LibraryPtr>& jarMods);
     void applyLibrary(LibraryPtr library, const RuntimeContext& runtimeContext);
     void applyMavenFile(LibraryPtr library, const RuntimeContext& runtimeContext);
     void applyAgent(const Agent& agent, const RuntimeContext& runtimeContext);
@@ -146,9 +145,6 @@ class LaunchProfile : public ProblemProvider {
 
     /// A list of jar mods. version files can add those.
     QList<LibraryPtr> m_jarMods;
-
-    /// the list of mods
-    QList<LibraryPtr> m_mods;
 
     /// compatible java major versions
     QList<int> m_compatibleJavaMajors;

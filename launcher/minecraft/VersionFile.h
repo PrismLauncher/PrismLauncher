@@ -65,9 +65,6 @@ class VersionFile : public ProblemContainer {
     void applyTo(LaunchProfile* profile, const RuntimeContext& runtimeContext);
 
    public: /* data */
-    /// Prism Launcher: order hint for this version file if no explicit order is set
-    int order = 0;
-
     /// Prism Launcher: human readable name of this package
     QString name;
 
@@ -137,9 +134,6 @@ class VersionFile : public ProblemContainer {
     /// Prism Launcher: list of jar mods added to this version
     QList<LibraryPtr> jarMods;
 
-    /// Prism Launcher: list of mods added to this version
-    QList<LibraryPtr> mods;
-
     /**
      * Prism Launcher: set of packages this depends on
      * NOTE: this is shared with the meta format!!!
@@ -155,6 +149,8 @@ class VersionFile : public ProblemContainer {
     /// is volatile -- may be removed as soon as it is no longer needed by something else
     bool m_volatile = false;
 
+    // FIXME: this doesn't belong here
+    // runtimes inside a version/component file doesn't mean anything, we just reuse the same schema for parsing the list of Java runtimes
     QList<Java::MetadataPtr> runtimes;
 
    public:
