@@ -225,6 +225,18 @@ static const QString g_ansiLogFormat = QStringLiteral(
 
 namespace {
 
+void activateLauncherWindow(QWidget* window)
+{
+    if (window->isMinimized()) {
+        window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
+    }
+    // Wayland leaves stacking to the compositor. Qt can still request activation.
+    if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland"))) {
+        window->raise();
+    }
+    window->activateWindow();
+}
+
 /** This is used so that we can output to the log file in addition to the CLI. */
 void appDebugOutput(QtMsgType type, const QMessageLogContext& context, const QString& msg)
 {
@@ -1692,9 +1704,7 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
 MainWindow* Application::showMainWindow(bool minimized)
 {
     if (m_mainWindow) {
-        m_mainWindow->setWindowState(m_mainWindow->windowState() & ~Qt::WindowMinimized);
-        m_mainWindow->raise();
-        m_mainWindow->activateWindow();
+        activateLauncherWindow(m_mainWindow);
     } else {
         m_mainWindow = new MainWindow();
         m_mainWindow->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowState").toString().toUtf8()));
@@ -1720,9 +1730,7 @@ MainWindow* Application::showMainWindow(bool minimized)
 ViewLogWindow* Application::showLogWindow()
 {
     if (m_viewLogWindow) {
-        m_viewLogWindow->setWindowState(m_viewLogWindow->windowState() & ~Qt::WindowMinimized);
-        m_viewLogWindow->raise();
-        m_viewLogWindow->activateWindow();
+        activateLauncherWindow(m_viewLogWindow);
     } else {
         m_viewLogWindow = new ViewLogWindow();
         connect(m_viewLogWindow, &ViewLogWindow::isClosing, this, [this] {
@@ -1743,19 +1751,7 @@ InstanceWindow* Application::showInstanceWindow(MinecraftInstance* instance, con
     auto* window = instance->window();
 
     if (window != nullptr) {
-// If the window is minimized, activate and bring it up
-#ifdef Q_OS_MACOS
-        if (window->isMinimized()) {
-            window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
-        }
-#else
-        if (window->isMinimized()) {
-            window->showNormal();
-        }
-#endif
-
-        window->raise();
-        window->activateWindow();
+        activateLauncherWindow(window);
     } else {
         window = new InstanceWindow(instance);
         m_openWindows++;

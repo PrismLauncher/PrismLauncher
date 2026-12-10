@@ -186,6 +186,7 @@ class MainWindow : public QMainWindow {
     void showInstanceContextMenu(const QPoint&);
 
     void updateMainToolBar();
+    void updateToolBarFontWeight();
 
     void updateLaunchButton();
 

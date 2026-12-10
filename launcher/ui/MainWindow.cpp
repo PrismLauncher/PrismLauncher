@@ -150,6 +150,7 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    updateToolBarFontWeight();
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
@@ -1680,8 +1681,20 @@ void MainWindow::changeEvent(QEvent* event)
 {
     if (event->type() == QEvent::LanguageChange) {
         retranslateUi();
+    } else if (event->type() == QEvent::FontChange) {
+        updateToolBarFontWeight();
     }
     QMainWindow::changeEvent(event);
+}
+
+void MainWindow::updateToolBarFontWeight()
+{
+    // Some platform themes use a different weight for buttons than for window text.
+    QFont toolbarFont;
+    toolbarFont.setWeight(font().weight());
+    ui->mainToolBar->setFont(toolbarFont);
+    ui->instanceToolBar->setFont(toolbarFont);
+    ui->newsToolBar->setFont(toolbarFont);
 }
 
 void MainWindow::instanceActivated(QModelIndex index)
