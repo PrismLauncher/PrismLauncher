@@ -9,10 +9,10 @@ runs:
       shell: bash
       run: |
         sudo apt-get -y update
-        sudo apt-get -y install \
-          dpkg-dev \
-          ninja-build extra-cmake-modules pkg-config scdoc \
-          gamemode-dev libxcb-cursor-dev
+        sudo apt-get -y install dpkg-dev mono-complete \
+          scdoc \
+          pkg-config gamemode-dev \
+          libxcb-cursor-dev
 
     - name: Setup AppImage tooling
       shell: bash
