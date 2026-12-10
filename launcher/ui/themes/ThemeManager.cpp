@@ -192,7 +192,7 @@ void ThemeManager::initializeWidgets()
 
 #ifndef Q_OS_MACOS
 void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color) {}
-void ThemeManager::setTitlebarColorOfAllWindowsOnMac(const QColor& color) {}
+void ThemeManager::setTitlebarColorOfAllWindowsOnMac(ITheme&, const QColor&) {}
 void ThemeManager::stopSettingNewWindowColorsOnMac() {}
 #endif
 
@@ -263,13 +263,12 @@ void ThemeManager::setIconTheme(const QString& name)
 
 void ThemeManager::setApplicationTheme(const QString& name, bool initial)
 {
-    auto systemPalette = qApp->palette();
     auto themeIter = m_themes.find(name);
     if (themeIter != m_themes.end()) {
         auto& theme = themeIter->second;
         themeDebugLog() << "applying theme" << theme->name();
         theme->apply(initial);
-        setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color());
+        setTitlebarColorOfAllWindowsOnMac(*theme, qApp->palette().window().color());
 
         m_logColors = theme->logColorScheme();
     } else {
