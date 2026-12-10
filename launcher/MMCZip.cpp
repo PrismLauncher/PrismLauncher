@@ -296,7 +296,7 @@ bool collectFileListRecursively(const QString& rootDir, const QString& subDir, Q
     }
 
     // collect files
-    entries = directory.entryInfoList(QDir::Files);
+    entries = directory.entryInfoList(QDir::Files | QDir::Hidden);
     for (const auto& e : entries) {
         if (excludeFilter && excludeFilter(e)) {
             QString relativeFilePath = rootDirectory.relativeFilePath(e.absoluteFilePath());
