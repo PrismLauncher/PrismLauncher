@@ -359,8 +359,8 @@ bool parseMinecraftEntitlements(const QByteArray& data, MinecraftEntitlement& ou
         return false;
     }
 
-    output.canPlayMinecraft = false;
-    output.ownsMinecraft = false;
+    output.canPlayMinecraft = true;
+    output.ownsMinecraft = true;
 
     auto itemsArray = obj->value("items").toArray();
     for (auto item : itemsArray) {
