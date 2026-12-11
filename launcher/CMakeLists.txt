@@ -1593,6 +1593,49 @@ if(WIN32 OR (UNIX AND APPLE))
     )
 endif()
 
+if(DEFINED VCPKG_INSTALLED_DIR)
+    install(CODE "
+        set(VCPKG_INSTALLED_DIR \"${VCPKG_INSTALLED_DIR}\")
+        set(VCPKG_TARGET_TRIPLET \"${VCPKG_TARGET_TRIPLET}\")
+        "
+        COMPONENT bundle
+    )
+
+    install(CODE [[
+        set(INSTALL_PREFIX "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
+        file(GLOB INSTALLED_DLLS "${INSTALL_PREFIX}/*.dll")
+
+        foreach(dll_path IN LISTS INSTALLED_DLLS)
+            cmake_path(GET dll_path FILENAME dll_name)
+            execute_process(
+                COMMAND
+                    vcpkg owns "--x-install-root=${VCPKG_INSTALLED_DIR}" "${dll_name}"
+                RESULT_VARIABLE result
+                OUTPUT_VARIABLE output
+                ERROR_VARIABLE error
+            )
+
+            if(NOT result EQUAL 0)
+                message(FATAL_ERROR "`vcpkg owns` failed: ${error}")
+            endif()
+
+            if(output MATCHES "(.*):${VCPKG_TARGET_TRIPLET}")
+                set(package "${CMAKE_MATCH_1}")
+                set(license "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/${package}/copyright")
+                if (EXISTS "${license}")
+                    file(INSTALL
+                        FILES "${license}"
+                        TYPE FILE
+                        DESTINATION "${INSTALL_PREFIX}/third-party/${package}.license"
+                    )
+                endif()
+            else()
+                message(WARNING "Unable to determine the package that owns '${dll_name}'")
+            endif()
+        endforeach()
+    ]] COMPONENT bundle)
+endif()
+
 find_program(CLANG_FORMAT clang-format OPTIONAL)
 if(CLANG_FORMAT)
     message(STATUS "Creating clang-format target")
