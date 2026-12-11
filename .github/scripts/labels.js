@@ -6,7 +6,7 @@ const ISSUE_LABEL_GROUPS = [
     ['priority: critical', 'priority: high', 'priority: medium', 'priority: low'],
     ['complexity: high', 'complexity: medium', 'complexity: low'],
 ];
-const AREA_LABEL_PREFIX = 'area: ';
+const ISSUE_LABEL_PREFIXES = ['area: ', 'platform: '];
 const TYPE_LABEL_PREFIX = 'type: ';
 const ISSUE_TYPE_LABELS = new Map([['type: enhancement', 'type: enhancement'], ['bug: confirmed', 'type: bugfix']]);
 
@@ -54,7 +54,7 @@ async function syncPullRequestRebaseLabel(github, owner, repo, number) {
 }
 
 /**
- * Adds the highest priority and complexity labels, all area labels and the enhancement or bugfix label of the issues linked to the pull request, unless it has or ever had one.
+ * Adds the highest priority and complexity labels, all area and platform labels and the enhancement or bugfix label of the issues linked to the pull request, unless it has or ever had one.
  */
 async function addPullRequestIssueLabels(github, owner, repo, number) {
     const {repository: {pullRequest: pull}} = await github.graphql(`
@@ -75,8 +75,10 @@ async function addPullRequestIssueLabels(github, owner, repo, number) {
         .filter(group => !group.some(label => pullLabels.includes(label)))
         .map(group => group.find(label => issueLabels.includes(label)))
         .filter(label => label !== undefined);
-    if (!pullLabels.some(label => label.startsWith(AREA_LABEL_PREFIX))) {
-        labels.push(...new Set(issueLabels.filter(label => label.startsWith(AREA_LABEL_PREFIX))));
+    for (const prefix of ISSUE_LABEL_PREFIXES) {
+        if (!pullLabels.some(label => label.startsWith(prefix))) {
+            labels.push(...new Set(issueLabels.filter(label => label.startsWith(prefix))));
+        }
     }
     const types = [...new Set(issueLabels.map(label => ISSUE_TYPE_LABELS.get(label)).filter(label => label !== undefined))];
     if (types.length === 1 && !pullLabels.some(label => label.startsWith(TYPE_LABEL_PREFIX))) {
