@@ -52,8 +52,7 @@ async function syncPullRequestRebaseLabel(github, owner, repo, number) {
 }
 
 /**
- * Adds the highest priority and complexity labels of the issues linked to the pull request, unless it already has one,
- * and all their area labels, unless it has or ever had one.
+ * Adds the highest priority and complexity labels and all area labels of the issues linked to the pull request, unless it has or ever had one.
  */
 async function addPullRequestIssueLabels(github, owner, repo, number) {
     const {repository: {pullRequest: pull}} = await github.graphql(`
@@ -67,15 +66,14 @@ async function addPullRequestIssueLabels(github, owner, repo, number) {
             }
         }`, {owner, repo, number});
 
-    const pullLabels = pull.labels.nodes.map(x => x.name);
-    const pullLabelHistory = pull.timelineItems.nodes.map(x => x.label.name);
+    const pullLabels = [...pull.labels.nodes, ...pull.timelineItems.nodes.map(x => x.label)].map(x => x.name);
     const issueLabels = pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes.map(x => x.name));
 
     const labels = ISSUE_LABEL_GROUPS
         .filter(group => !group.some(label => pullLabels.includes(label)))
         .map(group => group.find(label => issueLabels.includes(label)))
         .filter(label => label !== undefined);
-    if (![...pullLabels, ...pullLabelHistory].some(label => label.startsWith(AREA_LABEL_PREFIX))) {
+    if (!pullLabels.some(label => label.startsWith(AREA_LABEL_PREFIX))) {
         labels.push(...new Set(issueLabels.filter(label => label.startsWith(AREA_LABEL_PREFIX))));
     }
     if (labels.length > 0) {
