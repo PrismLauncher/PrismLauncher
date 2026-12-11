@@ -6,6 +6,7 @@ const ISSUE_LABEL_GROUPS = [
     ['priority: critical', 'priority: high', 'priority: medium', 'priority: low'],
     ['complexity: high', 'complexity: medium', 'complexity: low'],
 ];
+const AREA_LABEL_PREFIX = 'area: ';
 
 module.exports = async ({github, context}) => {
     const owner = context.payload.repository.owner.login;
@@ -51,7 +52,8 @@ async function syncPullRequestRebaseLabel(github, owner, repo, number) {
 }
 
 /**
- * Adds the highest priority and complexity labels of the issues linked to the pull request, unless it already has one.
+ * Adds the highest priority and complexity labels of the issues linked to the pull request, unless it already has one,
+ * and all their area labels, unless it has or ever had one.
  */
 async function addPullRequestIssueLabels(github, owner, repo, number) {
     const {repository: {pullRequest: pull}} = await github.graphql(`
@@ -59,18 +61,23 @@ async function addPullRequestIssueLabels(github, owner, repo, number) {
             repository(owner: $owner, name: $repo) {
                 pullRequest(number: $number) {
                     labels(first: 100) { nodes { name } }
+                    timelineItems(itemTypes: [LABELED_EVENT], first: 100) { nodes { ... on LabeledEvent { label { name } } } }
                     closingIssuesReferences(first: 50) { nodes { labels(first: 100) { nodes { name } } } }
                 }
             }
         }`, {owner, repo, number});
 
     const pullLabels = pull.labels.nodes.map(x => x.name);
+    const pullLabelHistory = pull.timelineItems.nodes.map(x => x.label.name);
     const issueLabels = pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes.map(x => x.name));
 
     const labels = ISSUE_LABEL_GROUPS
         .filter(group => !group.some(label => pullLabels.includes(label)))
         .map(group => group.find(label => issueLabels.includes(label)))
         .filter(label => label !== undefined);
+    if (![...pullLabels, ...pullLabelHistory].some(label => label.startsWith(AREA_LABEL_PREFIX))) {
+        labels.push(...new Set(issueLabels.filter(label => label.startsWith(AREA_LABEL_PREFIX))));
+    }
     if (labels.length > 0) {
         console.log(`Will add labels ${labels.join(', ')}`);
         await github.rest.issues.addLabels({owner, repo, issue_number: number, labels});
