@@ -96,6 +96,9 @@ uint64_t HardwareInfo::availableRamMiB()
     status.dwLength = sizeof status;
 
     if (GlobalMemoryStatusEx(&status) == TRUE) {
+        // ullAvailPhys is available memory: free + standby (cache) + zero lists,
+        // i.e. what can be handed to a new allocation without paging. It is not
+        // the much smaller "free" figure, since Windows uses spare RAM as cache.
         // transforming bytes -> mib
         return status.ullAvailPhys / 1024 / 1024;
     }
@@ -256,6 +259,8 @@ uint64_t HardwareInfo::totalRamMiB()
 
 uint64_t HardwareInfo::availableRamMiB()
 {
+    // MemAvailable estimates memory available for new allocations without
+    // swapping, including reclaimable page cache; MemFree excludes cache.
     return readMemInfo("MemAvailable");
 }
 
