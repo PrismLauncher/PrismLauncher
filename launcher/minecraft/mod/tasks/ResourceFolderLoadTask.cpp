@@ -78,7 +78,10 @@ void ResourceFolderLoadTask::executeTask()
         }
         auto newFilePath = FS::getUniqueResourceName(filePath);
         if (newFilePath != filePath) {
-            FS::move(filePath, newFilePath);
+            if (!QFile::rename(filePath, newFilePath)) {
+                qWarning() << "Failed to rename duplicate resource from" << filePath << "to" << newFilePath;
+                continue;
+            }
             entry = QFileInfo(newFilePath);
         }
 
