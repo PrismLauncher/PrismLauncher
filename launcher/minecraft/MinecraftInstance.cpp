@@ -1200,13 +1200,6 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
         process->appendStep(makeShared<VerifyJavaInstall>(pptr));
     }
 
-    // run pre-launch command if that's needed
-    if (!getPreLaunchCommand().isEmpty()) {
-        auto step = makeShared<LaunchCommand>(pptr, getPreLaunchCommand(), tr("Pre-Launch"));
-        step->setWorkingDirectory(gameRoot());
-        process->appendStep(step);
-    }
-
     // if we aren't in offline mode
     if (session->launchMode != LaunchMode::Offline) {
         process->appendStep(makeShared<ClaimAccount>(pptr, session));
@@ -1230,6 +1223,13 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
     // make sure we have enough RAM, warn the user if we don't
     {
         process->appendStep(makeShared<EnsureAvailableMemory>(pptr, this));
+    }
+
+    // run pre-launch command if that's needed
+    if (!getPreLaunchCommand().isEmpty()) {
+        auto step = makeShared<LaunchCommand>(pptr, getPreLaunchCommand(), tr("Pre-Launch"));
+        step->setWorkingDirectory(gameRoot());
+        process->appendStep(step);
     }
 
     // print some instance info here...
