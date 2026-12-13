@@ -924,15 +924,15 @@ QStringList MinecraftInstance::verboseDescription(AuthSessionPtr session, Minecr
             out << QString("%1:").arg(label);
             auto modList = model.allMods();
             std::sort(modList.begin(), modList.end(), [](auto a, auto b) {
-                auto aName = a->fileinfo().completeBaseName();
-                auto bName = b->fileinfo().completeBaseName();
+                auto aName = a->fileinfo().fileName();
+                auto bName = b->fileinfo().fileName();
                 return aName.localeAwareCompare(bName) < 0;
             });
             for (auto mod : modList) {
                 if (mod->enabled()) {
-                    out << u8"  [✔] " + mod->fileinfo().completeBaseName();
+                    out << u8"  [✔] " + mod->fileinfo().fileName();
                 } else {
-                    out << u8"  [✘] " + mod->fileinfo().completeBaseName() + " (disabled)";
+                    out << u8"  [✘] " + mod->fileinfo().fileName() + " (disabled)";
                 }
             }
             out << emptyLine;
