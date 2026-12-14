@@ -32,13 +32,69 @@
 #include <QMessageBox>
 #include <QPushButton>
 
-const QHash<ExportToModList::Formats, QString> ExportToModListDialog::exampleLines = {
-    { ExportToModList::HTML, "<li><a href=\"{url}\">{name}</a> [{version}] by {authors}</li>" },
-    { ExportToModList::MARKDOWN, "[{name}]({url}) [{version}] by {authors}" },
-    { ExportToModList::PLAINTXT, "{name} ({url}) [{version}] by {authors}" },
-    { ExportToModList::JSON, R"({"name":"{name}","url":"{url}","version":"{version}","authors":"{authors}"},)" },
-    { ExportToModList::CSV, "{name},{url},{version},\"{authors}\"" },
-};
+QString ExportToModListDialog::exampleLine() const
+{
+    const bool url = m_ui->urlCheckBox->isChecked();
+    const bool version = m_ui->versionCheckBox->isChecked();
+    const bool authors = m_ui->authorsCheckBox->isChecked();
+    const bool filename = m_ui->filenameCheckBox->isChecked();
+
+    // Built the same way as the exported lines, so the template matches the output
+    QString suffix;
+    if (version) {
+        suffix += " [{version}]";
+    }
+    if (authors) {
+        suffix += " by {authors}";
+    }
+    if (filename) {
+        suffix += " ({filename})";
+    }
+
+    switch (m_format) {
+        case ExportToModList::HTML:
+            return QString("<li>%1%2</li>").arg(url ? "<a href=\"{url}\">{name}</a>" : "{name}", suffix);
+        case ExportToModList::MARKDOWN:
+            return QString("- %1%2").arg(url ? "[{name}]({url})" : "{name}", suffix);
+        case ExportToModList::PLAINTXT:
+            return QString("{name}%1%2").arg(url ? " ({url})" : "", suffix);
+        case ExportToModList::JSON: {
+            QStringList fields{ R"("name":"{name}")" };
+            if (url) {
+                fields << R"("url":"{url}")";
+            }
+            if (version) {
+                fields << R"("version":"{version}")";
+            }
+            if (authors) {
+                fields << R"("authors":"{authors}")";
+            }
+            if (filename) {
+                fields << R"("filename":"{filename}")";
+            }
+            return QString("{%1},").arg(fields.join(","));
+        }
+        case ExportToModList::CSV: {
+            QStringList fields{ "{name}" };
+            if (url) {
+                fields << "{url}";
+            }
+            if (version) {
+                fields << "{version}";
+            }
+            if (authors) {
+                fields << "\"{authors}\"";
+            }
+            if (filename) {
+                fields << "{filename}";
+            }
+            return fields.join(",");
+        }
+        case ExportToModList::CUSTOM:
+            break;
+    }
+    return {};
+}
 
 ExportToModListDialog::ExportToModListDialog(QString name, QList<Mod*> mods, QWidget* parent)
     : QDialog(parent), m_mods(std::move(mods)), m_templateChanged(false), m_name(std::move(name)), m_ui(new Ui::ExportToModListDialog)
@@ -56,7 +112,7 @@ ExportToModListDialog::ExportToModListDialog(QString name, QList<Mod*> mods, QWi
     connect(m_ui->urlButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::Url); });
     connect(m_ui->filenameButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::FileName); });
     connect(m_ui->templateText, &QTextEdit::textChanged, this, [this] {
-        if (m_ui->templateText->toPlainText() != exampleLines[m_format]) {
+        if (m_ui->templateText->toPlainText() != exampleLine()) {
             m_ui->formatComboBox->setCurrentIndex(5);
         }
         triggerImp();
@@ -157,9 +213,9 @@ void ExportToModListDialog::triggerImp()
         case ExportToModList::CSV:
             break;
     }
-    auto exampleLine = exampleLines[m_format];
-    if (!m_templateChanged && m_ui->templateText->toPlainText() != exampleLine) {
-        m_ui->templateText->setPlainText(exampleLine);
+    auto example = exampleLine();
+    if (!m_templateChanged && m_ui->templateText->toPlainText() != example) {
+        m_ui->templateText->setPlainText(example);
     }
 }
 
