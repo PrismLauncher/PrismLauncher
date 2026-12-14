@@ -41,7 +41,7 @@ namespace ProfileUtils {
 using PatchOrder = QStringList;
 
 /// Parse a version file in JSON format
-VersionFilePtr parseJsonFile(const QFileInfo& fileInfo, bool requireOrder);
+VersionFilePtr parseJsonFile(const QFileInfo& fileInfo);
 
 /// Save a JSON file (in any format)
 bool saveJsonFile(const QJsonDocument& doc, const QString& filename);

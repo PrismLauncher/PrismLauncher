@@ -111,7 +111,7 @@ static LoadResult loadComponent(ComponentPtr component, Task::Ptr& loadTask, Net
 
         // check for uid problems inside...
         bool fileChanged = false;
-        auto file = ProfileUtils::parseJsonFile(QFileInfo(customPatchFilename), false);
+        auto file = ProfileUtils::parseJsonFile(QFileInfo(customPatchFilename));
         if (file->uid != component->m_uid) {
             file->uid = component->m_uid;
             fileChanged = true;
