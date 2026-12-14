@@ -9,29 +9,27 @@ workflows:
     '.github/workflows/blocked-prs.yml':
         - 'actions/create-github-app-token@v3.4.0'
     '.github/workflows/build.yml':
-        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/artifact-signing-action@v2.0.0'
         - 'azure/login@v3.1.0'
-        - 'hendrikmuhs/ccache-action@v1.2.23'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
+        - 'mozilla-actions/sccache-action@v0.0.11'
         - 'msys2/setup-msys2@v2.34.0'
     '.github/workflows/clang-tidy.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/install-nix-action@v32.1.0'
     '.github/workflows/codeql.yml':
-        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-python@v7.1.0'
         - 'github/codeql-action@v4.39.5'
-        - 'hendrikmuhs/ccache-action@v1.2.23'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
+        - 'mozilla-actions/sccache-action@v0.0.11'
         - 'msys2/setup-msys2@v2.34.0'
     '.github/workflows/labels-automation.yml':
         - 'actions/checkout@v7.0.1'
@@ -58,11 +56,6 @@ dependencies:
     'actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7':
         ref: 'v5.0.4'
         commit: 'sha1-668228422ae6a00e4ad889ee87cd7109ec5666a7'
-        owner_id: 44036562
-        repo_id: 215566462
-    'actions/cache@v6.1.0':
-        ref: 'v6.1.0'
-        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         owner_id: 44036562
         repo_id: 215566462
     'actions/checkout@v7.0.1':
@@ -163,11 +156,6 @@ dependencies:
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
-    'hendrikmuhs/ccache-action@v1.2.23':
-        ref: 'v1.2.23'
-        commit: 'sha1-d62db5f07c26379fc4b4e0916f098a92573c3b03'
-        owner_id: 7126422
-        repo_id: 319035161
     'ilammy/msvc-dev-cmd@v1.13.0':
         ref: 'v1.13.0'
         commit: 'sha1-0b201ec74fa43914dc39ae48a89fd1d8cb592756'
@@ -190,6 +178,11 @@ dependencies:
         commit: 'sha1-ad272ff24e4a8593bf18a951a154ae6af93b26b8'
         owner_id: 3511026
         repo_id: 312027768
+    'mozilla-actions/sccache-action@v0.0.11':
+        ref: 'v0.0.11'
+        commit: 'sha1-fc920bf0ec8de6ee65d409111f7ec508035751ba'
+        owner_id: 127126567
+        repo_id: 586802280
     'msys2/setup-msys2@v2.34.0':
         ref: 'v2.34.0'
         commit: 'sha1-3c51bf698df1e37b2261f53cb67797b97761185c'
