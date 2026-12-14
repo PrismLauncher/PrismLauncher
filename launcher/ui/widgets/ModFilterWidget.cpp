@@ -260,16 +260,26 @@ void ModFilterWidget::loadVersionList()
 {
     m_versionList = APPLICATION->metadataIndex()->get("net.minecraft");
     if (!m_versionList->isLoaded()) {
-        auto task = m_versionList->getLoadTask();
+        m_versionListLoadTask = m_versionList->getLoadTask();
 
-        connect(task.get(), &Task::failed, this, [this] {
+        connect(m_versionListLoadTask.get(), &Task::failed, this, [this] {
             m_ui->versions->setEnabled(false);
             m_ui->showAllVersions->setEnabled(false);
         });
-        connect(task.get(), &Task::finished, this, [this] { m_versionsProxy->setSourceModel(m_versionList.get()); });
+        connect(m_versionListLoadTask.get(), &Task::finished, this, [this] {
+            // NOTE(TheKodeToad): if we don't block these signals it causes an unnecessary refresh
+            m_ui->version->blockSignals(true);
+            m_ui->versions->blockSignals(true);
+            m_versionsProxy->setSourceModel(m_versionList.get());
+            if (m_instance != nullptr) {
+                selectInstanceVersion();
+            }
+            m_ui->versions->blockSignals(false);
+            m_ui->version->blockSignals(false);
+        });
 
-        if (!task->isRunning()) {
-            task->start();
+        if (!m_versionListLoadTask->isRunning()) {
+            m_versionListLoadTask->start();
         }
 
         return;
@@ -283,10 +293,7 @@ void ModFilterWidget::prepareBasicFilter()
     if (m_instance) {
         m_filter->hideInstalled = false;
         m_filter->side = ModPlatform::SideType::NoSide;  // or "both"
-        auto def = m_instance->getPackProfile()->getComponentVersion("net.minecraft");
-        m_filter->versions.emplace_back(def);
-        m_ui->versions->setCheckedItems({ def });
-        m_ui->version->setCurrentIndex(m_ui->version->findText(def));
+        selectInstanceVersion();
     } else {
         m_ui->hideInstalled->hide();
     }
@@ -347,6 +354,14 @@ void ModFilterWidget::prepareBasicFilter()
             }
         }
     }
+}
+
+void ModFilterWidget::selectInstanceVersion()
+{
+    auto def = m_instance->getPackProfile()->getComponentVersion("net.minecraft");
+    m_filter->versions = { def };
+    m_ui->versions->setCheckedItems({ def });
+    m_ui->version->setCurrentIndex(m_ui->version->findText(def));
 }
 
 void ModFilterWidget::onShowAllVersionsChanged()

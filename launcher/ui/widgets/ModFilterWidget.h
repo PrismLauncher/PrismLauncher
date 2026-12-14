@@ -119,6 +119,7 @@ class ModFilterWidget : public QTabWidget {
 
     void loadVersionList();
     void prepareBasicFilter();
+    void selectInstanceVersion();
 
    private slots:
     void onVersionFilterChanged(int);
@@ -138,6 +139,7 @@ class ModFilterWidget : public QTabWidget {
     bool m_filterChanged = false;
 
     Meta::VersionList::Ptr m_versionList;
+    Task::Ptr m_versionListLoadTask;
     VersionProxyModel* m_versionsProxy = nullptr;
 
     QList<ModPlatform::Category> m_categories;
