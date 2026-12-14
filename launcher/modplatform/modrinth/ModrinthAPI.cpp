@@ -7,6 +7,7 @@
 
 #include "Application.h"
 #include "Json.h"
+#include "modplatform/CuratedModpacks.h"
 #include "modplatform/ResourceType.h"
 #include "modplatform/modrinth/ModrinthPackIndex.h"
 #include "net/ApiRequest.h"
@@ -139,6 +140,18 @@ QString createFacets(const ResourceAPI::SearchArgs& args)
     }
 
     facetsList.append(QString("[\"project_type:%1\"]").arg(Modrinth::Parse::resourceTypeParameter(args.type)));
+
+    // Only the curated modpacks may be listed. Facets in the same inner array are OR-ed together.
+    if (args.type == ModPlatform::ResourceType::Modpack) {
+        QStringList ids;
+        for (const auto& id : CuratedModpacks::modrinthProjectIds()) {
+            ids.append(QString("\"project_id:%1\"").arg(id));
+        }
+        if (ids.isEmpty()) {
+            ids.append("\"project_id:none\"");  // matches nothing
+        }
+        facetsList.append(QString("[%1]").arg(ids.join(',')));
+    }
 
     return QString("[%1]").arg(facetsList.join(','));
 }

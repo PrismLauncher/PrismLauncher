@@ -474,6 +474,7 @@ set(API_SOURCES
     modplatform/ResourceType.cpp
 
     modplatform/ResourceAPI.h
+    modplatform/CuratedModpacks.h
     modplatform/ResourceAPI.cpp
 
     modplatform/EnsureMetadataTask.h

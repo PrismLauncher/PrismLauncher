@@ -38,6 +38,7 @@
 
 #include "Application.h"
 #include "BuildConfig.h"
+#include "modplatform/CuratedModpacks.h"
 #include "modplatform/ModIndex.h"
 #include "modplatform/modrinth/ModrinthAPI.h"
 #include "net/NetJob.h"
@@ -165,6 +166,11 @@ void ModpackListModel::performPaginatedSearch()
             connect(job.get(), &NetJob::succeeded, this, [response, this] {
                 auto pack = std::make_shared<ModPlatform::IndexedPack>();
                 *pack = *response;
+                if (!CuratedModpacks::isAllowedModrinthId(pack->addonId.toString())) {
+                    m_searchState = ResetRequested;
+                    searchRequestFailed(tr("This modpack is not available."), 404);
+                    return;
+                }
                 searchRequestForOneSucceeded(pack);
             });
             auto weak = job.toWeakRef();

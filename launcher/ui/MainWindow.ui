@@ -284,10 +284,10 @@
     <iconset theme="new"/>
    </property>
    <property name="text">
-    <string>Add Instanc&amp;e...</string>
+    <string>Install &amp;Modpack...</string>
    </property>
    <property name="toolTip">
-    <string>Add a new instance.</string>
+    <string>Install one of the available modpacks.</string>
    </property>
   </action>
   <action name="actionCheckUpdate">

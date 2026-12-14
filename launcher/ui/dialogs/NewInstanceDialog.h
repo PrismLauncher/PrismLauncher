@@ -47,8 +47,6 @@ class NewInstanceDialog;
 class PageContainer;
 class QCheckBox;
 class QDialogButtonBox;
-class ImportPage;
-class FlamePage;
 
 class NewInstanceDialog : public QDialog, public BasePageProvider {
     Q_OBJECT
@@ -99,7 +97,6 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
     QCheckBox* m_copyTemplateDirCheckbox = nullptr;
 
     QString m_instIconKey;
-    ImportPage* m_importPage = nullptr;
     std::unique_ptr<InstanceTask> m_creationTask;
 
     bool m_importIcon = false;
