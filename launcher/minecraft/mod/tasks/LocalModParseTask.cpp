@@ -225,13 +225,17 @@ ModDetails ReadMCModTOML(const QByteArray& contents)
     if (!license.isEmpty())
         details.licenses.append(ModLicense(license));
 
-    QString logoFile = "";
-    if (auto logoFileDatum = tomlData["logoFile"].as_string()) {
-        logoFile = QString::fromStdString(logoFileDatum->get());
-    } else if (auto logoFileDatumMods = (*modsTable)["logoFile"].as_string()) {
-        logoFile = QString::fromStdString(logoFileDatumMods->get());
+    std::string iconFile;
+    if (auto* rootIconFile = tomlData["iconFile"].as_string()) {
+        iconFile = rootIconFile->get();
+    } else if (auto* modsIconFile = (*modsTable)["iconFile"].as_string()) {
+        iconFile = modsIconFile->get();
+    } else if (auto* rootLogoFile = tomlData["logoFile"].as_string()) {
+        iconFile = rootLogoFile->get();
+    } else if (auto* modsLogoFile = (*modsTable)["logoFile"].as_string()) {
+        iconFile = modsLogoFile->get();
     }
-    details.icon_file = logoFile;
+    details.icon_file = QString::fromStdString(iconFile);
 
     auto parseDep = [&details](toml::array* dependencies) {
         static const QStringList ignoreModIds = { "", "forge", "neoforge", "minecraft" };
