@@ -40,8 +40,9 @@
 
 #include "BaseInstance.h"
 #include "InstanceTask.h"
-#include "minecraft/ModLoaderType.h"
+#include "meta/VersionList.h"
 #include "minecraft/MinecraftInstance.h"
+#include "minecraft/ModLoaderType.h"
 #include "modplatform/flame/FileResolvingTask.h"
 
 #include "net/NetJob.h"
@@ -77,13 +78,16 @@ class FlameCreationTask final : public InstanceTask {
     void setupDownloadJob();
     void copyBlockedMods(const QList<BlockedMod>& blockedMods);
     void validateOtherResources();
-    QString getVersionForLoader(const QString& uid, ModLoaderType loaderType, const QString& version, const QString& mcVersion);
+    void onLoaderListLoaded();
     void finishInstall();
 
    private:
     void setManagedPack(BaseInstance* instance);
 
     [[nodiscard]] bool promptForUntrustedMods();
+
+    Result<QString> pickLoaderVersion(const Meta::VersionList::Ptr& vlist);
+    void continueCreateInstance(const QString& loaderVersion);
 
    private:
     QWidget* m_parent = nullptr;
@@ -95,6 +99,9 @@ class FlameCreationTask final : public InstanceTask {
     // Handle to allow aborting
     Task::Ptr m_processUpdateFileInfoJob = nullptr;
     NetJob::Ptr m_filesJob = nullptr;
+
+    ModLoaderType m_loaderType;
+    QString m_loaderUid, m_loaderVersion, m_mcVersion;
 
     QString m_managedId, m_managedVersionId;
 
