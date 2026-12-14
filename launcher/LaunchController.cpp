@@ -40,7 +40,6 @@
 #include "minecraft/auth/AccountData.h"
 #include "minecraft/auth/AccountList.h"
 
-#include "net/NetUtils.h"
 #include "ui/InstanceWindow.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/MSALoginDialog.h"
@@ -245,7 +244,7 @@ QString LaunchController::askOfflineName(const QString& playerName, bool* ok)
         case LaunchMode::Offline:
             if (m_wantedLaunchMode == LaunchMode::Normal) {
                 auto netErr = m_accountToUse->accountData()->networkError;
-                if (Net::isServerError(netErr)) {
+                if (AuthStep::stateFromError(netErr) == AccountTaskState::FAILED_SERVER_ERROR) {
                     title = tr("Auth servers offline");
                     message = tr("The Minecraft authentication servers are currently unavailable, launching in offline mode.\n\n");
                 } else {

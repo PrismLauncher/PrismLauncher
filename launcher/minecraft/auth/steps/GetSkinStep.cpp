@@ -33,5 +33,5 @@ void GetSkinStep::onRequestDone(QByteArray* response)
 {
     if (m_request->error() == QNetworkReply::NoError)
         m_data->minecraftProfile.skin.data = *response;
-    emit finished(AccountTaskState::STATE_WORKING, tr("Got skin"));
+    emit finished(AccountTaskState::WORKING, tr("Got skin"));
 }

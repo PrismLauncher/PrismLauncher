@@ -6,7 +6,6 @@
 #include "Application.h"
 #include "Logging.h"
 #include "minecraft/auth/Parsers.h"
-#include "net/NetUtils.h"
 #include "net/RawHeaderProxy.h"
 #include "net/Request.h"
 
@@ -56,20 +55,15 @@ void LauncherLoginStep::onRequestDone(QByteArray* response)
     qCDebug(authCredentials()) << *response;
     if (m_request->error() != QNetworkReply::NoError) {
         qWarning() << "Reply error:" << m_request->error();
-        if (Net::isApplicationError(m_request->error()) && !Net::isServerError(m_request->error())) {
-            emit finished(AccountTaskState::STATE_FAILED_SOFT,
-                          tr("Failed to get Minecraft access token: %1").arg(m_request->errorString()));
-        } else {
-            m_data->networkError = m_request->error();
-            emit finished(AccountTaskState::STATE_OFFLINE, tr("Failed to get Minecraft access token: %1").arg(m_request->errorString()));
-        }
+        m_data->networkError = m_request->error();
+        emit finished(stateFromError(m_request->error()), tr("Failed to get Minecraft access token: %1").arg(m_request->errorString()));
         return;
     }
 
     if (!Parsers::parseMojangResponse(*response, m_data->yggdrasilToken)) {
         qWarning() << "Could not parse login_with_xbox response...";
-        emit finished(AccountTaskState::STATE_FAILED_SOFT, tr("Failed to parse the Minecraft access token response."));
+        emit finished(AccountTaskState::FAILED_ERROR, tr("Failed to parse the Minecraft access token response."));
         return;
     }
-    emit finished(AccountTaskState::STATE_WORKING, tr("Got Minecraft access token"));
+    emit finished(AccountTaskState::WORKING, tr("Got Minecraft access token"));
 }
