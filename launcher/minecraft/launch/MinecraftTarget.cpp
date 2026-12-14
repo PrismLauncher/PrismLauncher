@@ -51,15 +51,17 @@ MinecraftTarget MinecraftTarget::parse(const QString& fullAddress, bool useWorld
 
     QString realAddress = split[0];
 
-    quint16 realPort = 25565;
+    std::optional<quint16> realPort;
     if (split.size() > 1) {
         bool ok;
-        realPort = split[1].toUInt(&ok);
-
-        if (!ok) {
-            realPort = 25565;
+        quint16 parsed = split[1].toUInt(&ok);
+        if (ok) {
+            realPort = parsed;
         }
     }
 
-    return MinecraftTarget{ realAddress, realPort };
+    return MinecraftTarget{
+        .address = realAddress,
+        .port = realPort,
+    };
 }

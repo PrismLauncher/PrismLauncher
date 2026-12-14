@@ -85,12 +85,18 @@ public final class StandardLauncher extends AbstractLauncher {
             if (quickPlayMultiplayerSupported) {
                 // as of 23w14a
                 gameArgs.add("--quickPlayMultiplayer");
-                gameArgs.add(serverAddress + ':' + serverPort);
+                if (serverPort != null) {
+                    gameArgs.add(serverAddress + ':' + serverPort);
+                } else {
+                    gameArgs.add(serverAddress);
+                }
             } else {
                 gameArgs.add("--server");
                 gameArgs.add(serverAddress);
-                gameArgs.add("--port");
-                gameArgs.add(serverPort);
+                if (serverPort != null) {
+                    gameArgs.add("--port");
+                    gameArgs.add(serverPort);
+                }
             }
         } else if (worldName != null && quickPlaySingleplayerSupported) {
             gameArgs.add("--quickPlaySingleplayer");

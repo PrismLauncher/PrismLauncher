@@ -461,7 +461,7 @@ class ServersModel : public QAbstractListModel {
 
             // Start task to query server status
             auto target = MinecraftTarget::parse(server.m_address, false);
-            auto* task = new ServerPingTask(target.address, target.port);
+            auto* task = new ServerPingTask(target.address, target.port.value_or(25565));
             m_currentQueryTask->addTask(Task::Ptr(task));
 
             // Update the model when the task is done
