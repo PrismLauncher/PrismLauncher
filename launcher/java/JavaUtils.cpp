@@ -401,6 +401,15 @@ QList<QString> JavaUtils::FindJavaPaths()
         javas.append(asdfJavaDir.absolutePath() + "/" + java + "/bin/java");
     }
 
+    // javas downloaded by mise
+    const QString xdgDataHome = qEnvironmentVariable("XDG_DATA_HOME", FS::PathCombine(home, ".local/share"));
+    const QString miseDataDir = qEnvironmentVariable("MISE_DATA_DIR", FS::PathCombine(xdgDataHome, "mise"));
+    const QDir miseJavaDir(FS::PathCombine(miseDataDir, "installs/java"));
+    const auto miseJavas = miseJavaDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QFileInfo& java : miseJavas) {
+        javas.append(FS::PathCombine(java.canonicalFilePath(), "bin/java"));
+    }
+
     // java in user library folder (like from intellij downloads)
     QDir userLibraryJVMDir(FS::PathCombine(home, "Library/Java/JavaVirtualMachines/"));
     QStringList userLibraryJVMJavas = userLibraryJVMDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
@@ -489,6 +498,10 @@ QList<QString> JavaUtils::FindJavaPaths()
     // javas downloaded by asdf
     QString asdfDataDir = qEnvironmentVariable("ASDF_DATA_DIR", FS::PathCombine(home, ".asdf"));
     scanJavaDirs(FS::PathCombine(asdfDataDir, "installs/java"));
+    // javas downloaded by mise
+    const QString xdgDataHome = qEnvironmentVariable("XDG_DATA_HOME", FS::PathCombine(home, ".local/share"));
+    const QString miseDataDir = qEnvironmentVariable("MISE_DATA_DIR", FS::PathCombine(xdgDataHome, "mise"));
+    scanJavaDirs(FS::PathCombine(miseDataDir, "installs/java"));
     // javas downloaded by gradle (toolchains)
     QString gradleUserHome = qEnvironmentVariable("GRADLE_USER_HOME", FS::PathCombine(home, ".gradle"));
     scanJavaDirs(FS::PathCombine(gradleUserHome, "jdks"));
