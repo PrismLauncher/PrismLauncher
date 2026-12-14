@@ -1028,7 +1028,7 @@ void PackInstallTask::install()
     if (m_version.loader.type.isValid()) {
         auto componentId = m_version.loader.type.componentId();
         if (componentId.has_value()) {
-            emitFailed(tr("Failed to map loader %1 to componentId").arg(m_version.loader.type.toString()));
+            emitFailed(tr("Cannot install unsupported loader: %1").arg(m_version.loader.type.displayName()));
             return;
         }
         m_loaderUid = componentId.value();
