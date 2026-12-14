@@ -100,7 +100,7 @@ runs:
         	;;
         "Windows")
         	if [[ "${{ inputs.msystem }}" != "" ]]; then
-        		vcpkg_platform=mingw-static-release
+        		vcpkg_platform=mingw-dynamic-release
         	else
         		vcpkg_platform=windows
         	fi
