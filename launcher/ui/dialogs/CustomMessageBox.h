@@ -18,11 +18,16 @@
 #include <QMessageBox>
 
 namespace CustomMessageBox {
+/**
+ * @deprecated This function can be replaced with a call to
+ * messageBox->setTextInteractionFlags(Qt::TextBrowserInteraction); and therefore has no reason to exist. It also doesn't allow much control
+ * over the lifetime. Since WA_DeleteOnClose is set and the dialog takes ownership of the checkbox, using this with setCheckBox is
+ * dangerous.
+ */
 QMessageBox* selectable(QWidget* parent,
                         const QString& title,
                         const QString& text,
                         QMessageBox::Icon icon = QMessageBox::NoIcon,
                         QMessageBox::StandardButtons buttons = QMessageBox::Ok,
-                        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton,
-                        QCheckBox* checkBox = nullptr);
-}
+                        QMessageBox::StandardButton defaultButton = QMessageBox::NoButton);
+}  // namespace CustomMessageBox
