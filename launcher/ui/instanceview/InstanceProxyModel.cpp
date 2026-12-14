@@ -21,7 +21,6 @@
 #include "InstanceView.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
-#include "modplatform/ModIndex.h"
 
 #include <QDebug>
 #include <utility>
@@ -36,7 +35,7 @@ InstanceProxyModel::InstanceProxyModel(QObject* parent) : QSortFilterProxyModel(
 void InstanceProxyModel::filterBy(QStringList mcVersions, QSet<ModLoaderType> loader)
 {
     m_mcVersions = std::move(mcVersions);
-    m_loader = loader;
+    m_loader = std::move(loader);
     invalidateFilter();
 }
 

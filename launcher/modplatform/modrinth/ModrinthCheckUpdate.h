@@ -19,7 +19,7 @@ class ModrinthCheckUpdate : public CheckUpdateTask {
    protected slots:
     void executeTask() override;
     void getUpdateModsForLoader(std::optional<ModLoaderType> loader = {}, bool forceModLoaderCheck = false);
-    void checkVersionsResponse(QByteArray* response, std::optional<ModLoaderType> loader);
+    void checkVersionsResponse(QHash<QString, ModPlatform::IndexedVersion>* response);
     void checkNextLoader();
 
    private:
