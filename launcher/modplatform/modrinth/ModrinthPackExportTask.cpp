@@ -22,6 +22,7 @@
 #include <QCryptographicHash>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QRegularExpression>
 #include <QtConcurrentRun>
 #include <algorithm>
 #include <utility>
@@ -91,12 +92,17 @@ void ModrinthPackExportTask::collectFiles()
 void ModrinthPackExportTask::collectHashes()
 {
     setStatus(tr("Finding file hashes..."));
+
+    static const QRegularExpression s_worldDataPacks("^saves/[^/]+/datapacks/");
+    const QString dataPacksPrefix = gameRoot.relativeFilePath(instance->dataPacksDir()) + '/';
+
     for (const QFileInfo& file : files) {
         QCoreApplication::processEvents();
 
         const QString relative = gameRoot.relativeFilePath(file.absoluteFilePath());
         // require sensible file types
-        if (!std::ranges::any_of(PREFIXES, [&relative](const QString& prefix) { return relative.startsWith(prefix); })) {
+        if (!std::ranges::any_of(PREFIXES, [&relative](const QString& prefix) { return relative.startsWith(prefix); }) &&
+            !relative.startsWith(dataPacksPrefix) && !relative.contains(s_worldDataPacks)) {
             continue;
         }
         if (!std::ranges::any_of(FILE_EXTENSIONS, [&relative](const QString& extension) {
