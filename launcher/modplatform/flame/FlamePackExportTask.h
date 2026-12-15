@@ -59,6 +59,7 @@ class FlamePackExportTask : public Task {
         QString name;
         QString slug;
         QString authors;
+        ModPlatform::ResourceType type = ModPlatform::ResourceType::Unknown;
     };
     struct HashInfo {
         QString name;
