@@ -61,7 +61,7 @@ runs:
 
     - name: Setup MSYS2 (MinGW)
       if: ${{ inputs.msystem != '' }}
-      uses: msys2/setup-msys2@v2.34.0
+      uses: msys2/setup-msys2@v2.35.0
       with:
         msystem: ${{ inputs.msystem }}
         update: true
