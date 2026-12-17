@@ -273,6 +273,8 @@ set(MINECRAFT_SOURCES
     minecraft/LaunchProfile.h
     minecraft/Component.cpp
     minecraft/Component.h
+    minecraft/InstanceSnapshot.cpp
+    minecraft/InstanceSnapshot.h
     minecraft/PackProfile.cpp
     minecraft/PackProfile.h
     minecraft/ComponentUpdateTask.cpp
@@ -1071,6 +1073,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/ResourceDownloadDialog.h
     ui/dialogs/ScrollMessageBox.cpp
     ui/dialogs/ScrollMessageBox.h
+    ui/dialogs/MinecraftVersionMigration.cpp
+    ui/dialogs/MinecraftVersionMigration.h
     ui/dialogs/BlockedModsDialog.cpp
     ui/dialogs/BlockedModsDialog.h
     ui/dialogs/ChooseProviderDialog.h

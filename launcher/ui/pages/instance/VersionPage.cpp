@@ -56,6 +56,7 @@
 #include "meta/JsonFormat.h"
 #include "tasks/SequentialTask.h"
 #include "ui/dialogs/InstallLoaderDialog.h"
+#include "ui/dialogs/MinecraftVersionMigration.h"
 #include "ui_VersionPage.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
@@ -384,7 +385,14 @@ void VersionPage::on_actionChange_version_triggered()
 
     qDebug() << "Change" << uid << "to" << vselect.selectedVersion()->descriptor();
     bool important = false;
+    bool migrated = false;
     if (uid == "net.minecraft") {
+        const auto outcome = MinecraftVersionMigration::run(this, m_inst, vselect.selectedVersion()->descriptor());
+        if (outcome == MinecraftVersionMigration::Outcome::Unchanged) {
+            m_container->refreshContainer();
+            return;
+        }
+        migrated = outcome == MinecraftVersionMigration::Outcome::Migrated;
         important = true;
         if (APPLICATION->settings()->get("AutomaticJavaSwitch").toBool() && m_inst->settings()->get("AutomaticJava").toBool() &&
             m_inst->settings()->get("OverrideJavaLocation").toBool()) {
@@ -395,8 +403,10 @@ void VersionPage::on_actionChange_version_triggered()
             m_inst->settings()->set("UseLatestMinecraftVersion", false);
         }
     }
-    m_profile->setComponentVersion(uid, vselect.selectedVersion()->descriptor(), important);
-    m_profile->resolve(Net::Mode::Online);
+    if (!migrated) {
+        m_profile->setComponentVersion(uid, vselect.selectedVersion()->descriptor(), important);
+        m_profile->resolve(Net::Mode::Online);
+    }
     m_container->refreshContainer();
 }
 
