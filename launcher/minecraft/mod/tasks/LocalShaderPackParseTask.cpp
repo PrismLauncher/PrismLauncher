@@ -75,9 +75,18 @@ bool processZIP(ShaderPack& pack)
         // there are multiple, the first one is picked.
         bool isShaderPresent = false;
         for (QString f : files) {
-            if (f.contains("/shaders/", Qt::CaseInsensitive)) {
-                isShaderPresent = true;
-                break;
+            QStringList split = f.split("/");
+            // We want to only check the first (root) and second
+            // (any subfolder) elements of the list
+            int count = 0;
+            for (QString s : split) {
+                if (s.toLower() == "shaders") {
+                    isShaderPresent = true;
+                    break;
+                }
+                count++;
+                if (count >= 1)
+                    break;
             }
         }
 
