@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/backport.yml':
         - 'actions/checkout@v7.0.1'
-        - 'korthout/backport-action@v5.0.0'
+        - 'korthout/backport-action@v5.1.0'
     '.github/workflows/blocked-prs.yml':
         - 'actions/create-github-app-token@v3.4.0'
     '.github/workflows/build.yml':
@@ -185,9 +185,9 @@ dependencies:
         repo_id: 208932252
         uses:
             - 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1'
-    'korthout/backport-action@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-ad272ff24e4a8593bf18a951a154ae6af93b26b8'
+    'korthout/backport-action@v5.1.0':
+        ref: 'v5.1.0'
+        commit: 'sha1-9dce6d167545b056008566103faa694b173d3b3f'
         owner_id: 3511026
         repo_id: 312027768
     'msys2/setup-msys2@v2.34.0':
