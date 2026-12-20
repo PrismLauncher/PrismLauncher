@@ -40,65 +40,140 @@ add_compile_definitions(QT_WARN_DEPRECATED_UP_TO=0x060800)
 add_compile_definitions(QT_DISABLE_DEPRECATED_UP_TO=0x060800)
 add_compile_definitions(QT_NO_CONTEXTLESS_CONNECT)
 
+# The following flags are based on the recommendations of the OpenSSF Best Practices WG (or to reduce binary size)
+# https://best.openssf.org/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C++
+# https://github.com/microsoft/msvc-compiler-hardening-guide (draft proposal to OpenSSF for MSVC)
 if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
     add_compile_options(
-        # /GS Adds buffer security checks, default on but included anyway to mirror gcc's fstack-protector flag
-        "$<$<COMPILE_LANGUAGE:C,CXX>:/GS>"
+        # Something something how is this not a default...
+        # https://learn.microsoft.com/en-us/cpp/build/reference/utf-8-set-source-and-executable-character-sets-to-utf-8
+        /utf-8
 
-        # /Gw helps reduce binary size
-        # /Gy allows the compiler to package individual functions
-        # /guard:cf enables control flow guard
-        "$<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:/Gw;/Gy;/guard:cf>"
+        # Enables flags that are a part of Microsoft's Security Development Lifecycle
+        # https://github.com/microsoft/msvc-compiler-hardening-guide
+        # https://www.microsoft.com/en-us/securityengineering/sdl
+        /sdl
+
+        # Enable Control Flow Guard (which is surprisingly one of few non-default security options)
+        # https://learn.microsoft.com/en-us/windows/win32/secbp/control-flow-guard
+        # NOTE(@getchoo): No mentions of compile-time penalty are in official docs, and I haven't found any, so enable it always!
+        /guard:cf
+
+        # Required on the compiler side for the /CETCOMPAT linker flag
+        # See below
+        "$<$<STREQUAL:${CMAKE_CXX_COMPILER_ARCHITECTURE_ID},X64>:/guard:ehcont>"
+
+        # For release, try to decrease binary size
+        #
+        # /Gy packages individual functions into their own COMDAT, which is especially useful for templates
+        # https://stackoverflow.com/a/629978
+        #
+        # /Gw allows for optimizing global data in those COMDAT sections
+        # https://learn.microsoft.com/en-us/cpp/build/reference/gw-optimize-global-data
+        "$<$<CONFIG:Release,RelWithDebInfo>:/Gw;/Gy>"
+
+        # /GL allows for MSVC to use "whole-program optimization" across those same COMDAT sections
+        # See /Gw docs above
+        #
+        # NOTE: With Clang, this is implemented as regular LTO and only used during linking
+        # https://github.com/llvm/llvm-project/commit/8a484c30178b49fcadad8c6656d2eab94d2d1f42
+        "$<$<AND:$<NOT:$<CXX_COMPILER_ID:Clang>>,$<CONFIG:Release,RelWithDebInfo>>:/GL>"
     )
 
     add_link_options(
-        # /LTCG allows for linking wholy optimizated programs
-        $<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:/LTCG>
+        # Required alongside the compiler flag above
+        /guard:cf
+
+        # Mark executables as compatible with Control-flow Enforcement Technology (hardware-based CFG, basically)
+        # https://learn.microsoft.com/en-us/cpp/build/reference/cetcompat
+        # https://software.intel.com/content/www/us/en/develop/articles/technical-look-control-flow-enforcement-technology.html
+        "$<$<STREQUAL:${CMAKE_CXX_COMPILER_ARCHITECTURE_ID},X64>:/CETCOMPAT>"
+
+        # /OPT:REF removes anything unreferenced in the COMDAT sections mentioned above
+        # /OPT:ICF + /LTCG merges any read-only data, again, from the COMDAT. See /Gw again
+        "$<$<CONFIG:Release,RelWithDebInfo>:/OPT:REF;/OPT:ICF;/LTCG>"
     )
 
-    # /GL enables whole program optimizations
-    # NOTE: With Clang, this is implemented as regular LTO and only used during linking
-    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-        add_compile_options("$<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:/GL>")
-    endif()
+    # /Zi and /ZI cause issues with compiler caching in debug builds + /GL in release builds, so just always use the legacy /Z7
+    # This will actually *speed up* compile times, but slightly lengthen link times
+    #
+    # See the following:
+    # https://learn.microsoft.com/en-us/cpp/build/reference/gl-whole-program-optimization
+    # https://github.com/ccache/ccache/issues/1040
+    # https://github.com/mozilla/sccache/pull/963
+    set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "Embedded")
 
-    # See https://github.com/ccache/ccache/issues/1040
-    # TODO(@getchoo): Is sccache affected by this? Would be nice to use `ProgramDatabase`....
-    set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
-
-    # Ensure our runtime library matches our vcpkg dependencies
+    # We're GPL-pilled, so *never* statically link against VCRUNTIME
+    # Using the debug dll would also require testers to have the Windows SDK installed. We don't want that :(
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
-    # TODO(@getchoo): Do we actually need this???
-    if(CMAKE_MSVC_RUNTIME_LIBRARY STREQUAL "MultiThreadedDLL")
-        set(CMAKE_MAP_IMPORTED_CONFIG_DEBUG Release "")
-        set(CMAKE_MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release "")
-    endif()
+    # Also avoid the debug dll in our dependencies
+    # NOTE(@getchoo): The trailing list entry actually tells CMake to only look for Release or configuration-less targets
+    foreach(mode IN ITEMS DEBUG RELWITHDEBINFO)
+        set("CMAKE_MAP_IMPORTED_CONFIG_${mode}" "Release;")
+    endforeach()
 else()
-    add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:-fstack-protector-strong;--param=ssp-buffer-size=4>")
+    # Baseline security flags
+    add_compile_options(
+        # Runtime allocation checks
+        -fstack-protector-strong
+        "$<$<PLATFORM_ID:Linux>:-fstack-clash-protection>"
 
-    # Avoid re-defining _FORTIFY_SOURCE, as it can cause redefinition errors in setups that use it by default (i.e., package builds)
-    if(NOT (CMAKE_C_FLAGS MATCHES "-D_FORTIFY_SOURCE" OR CMAKE_CXX_FLAGS MATCHES "-D_FORTIFY_SOURCE"))
-        # NOTE: _FORTIFY_SOURCE requires optimizations in most newer versions of glibc
-        add_compile_options("$<$<AND:$<COMPILE_LANGUAGE:C,CXX>,$<CONFIG:Release,RelWithDebInfo>>:-D_FORTIFY_SOURCE=2>")
-    endif()
+        # TODO(@getchoo): Is this needed?
+        --param=ssp-buffer-size=4
 
-    # ATL's pack list needs more than the default 1 Mib stack on windows
-    if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-        add_link_options("$<$<COMPILE_LANGUAGE:C,CXX>:-Wl,--stack,8388608>")
+        # Use glibc/libstdc++ for bounds checks and preventing other unsafe usage
+        -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS
 
-        # -ffunction-sections and -fdata-sections help reduce binary size
-        # -mguard=cf enables Control Flow Guard
-        # TODO: Look into -gc-sections to further reduce binary size
-        add_compile_options("$<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:C,CXX>>:-ffunction-sections;-fdata-sections;-mguard=cf>")
-    endif()
+        # Same thing, but for LLVM libc++
+        -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST
+
+        # Use -pie for executables
+        "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,Executable>:-fPIE -pie>"
+
+        # Help better define some undefined behavior (variables w/o explicit initialization, overflows, etc)
+        "$<$<CONFIG:Release,RelWithDebInfo>:-fno-delete-null-pointer-checks;-fno-strict-overflow;-fno-strict-aliasing;-ftrivial-auto-var-init=zero>"
+
+        # Try to shrink binary size a bit for release builds
+        "$<$<CONFIG:Release,RelWithDebInfo>:-fdata-sections;-ffunction-sections;-fno-asynchronous-unwind-tables>"
+
+        # GCC-exclusive
+        #
+        # -fhardened is a catch-all set of hardening options recommended by GCC
+        # -fzero-init-padding bits guarntee zero initialization for padding bits of structs
+        "$<$<CXX_COMPILER_ID:GCC>:-fhardened;-fzero-init-padding-bits=all>"
+
+        # MinGW-exclusive
+        # NOTE(@getchoo): LLVM's MinGW driver doesn't directly implement CET flags, but it's still supported via `cf-protection`
+        "$<$<PLATFORM_ID:Windows>:-mguard=cf>"
+
+        # Architecture-specific protections
+        #
+        # cf-protection=full enables control flow protection, similar-ish to Windows
+        # zero-call-used-regs zeroes out registers used by function returns
+        "$<$<STREQUAL:${CMAKE_CXX_COMPILER_ARCHITECTURE_ID},x86_64>:-fcf-protection=full;-fzero-call-used-regs=used-gpr>"
+        # branch-protection=standard enables control flow protection again, but make it ARM
+        "$<$<STREQUAL:${CMAKE_CXX_COMPILER_ARCHITECTURE_ID},aarch64>:-mbranch-protection=standard;-fzero-call-used-regs=used-gpr>"
+    )
+
+    add_link_options(
+        # Mark memory stack as non-executable
+        # Mark relocation tables as read-only once they're resolved
+        "$<$<PLATFORM_ID:Linux>:-Wl,-z,noexecstack;-Wl,-z,relro;-Wl,-z,now>"
+
+        # Shrink binaries more
+        "$<$<AND:$<PLATFORM_ID:Linux>,$<CONFIG:Release,RelWithDebInfo>>:-Wl,--gc-sections>"
+
+        # MinGW-exclusive
+        # ATL's pack list needs more than the default 1 Mib stack on windows
+        # -mguard=cf is required in the linker to fully apply
+        "$<$<PLATFORM_ID:Windows>:-Wl,--stack,8388608;-mguard=cf>"
+    )
 endif()
 
 # Export compile commands for debug builds if we can (useful in LSPs like clangd)
 # https://cmake.org/cmake/help/v3.31/variable/CMAKE_EXPORT_COMPILE_COMMANDS.html
-if(CMAKE_GENERATOR STREQUAL "Unix Makefiles" OR CMAKE_GENERATOR MATCHES "^Ninja")
-    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-endif()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(USE_CLANG_TIDY "Enable the use of clang-tidy during compilation" OFF)
 
