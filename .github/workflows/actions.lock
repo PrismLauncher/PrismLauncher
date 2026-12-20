@@ -19,7 +19,7 @@ workflows:
         - 'hendrikmuhs/ccache-action@v1.2.23'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
-        - 'msys2/setup-msys2@v2.34.0'
+        - 'msys2/setup-msys2@v2.35.0'
     '.github/workflows/clang-tidy.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/install-nix-action@v32.1.1'
@@ -32,7 +32,7 @@ workflows:
         - 'hendrikmuhs/ccache-action@v1.2.23'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
-        - 'msys2/setup-msys2@v2.34.0'
+        - 'msys2/setup-msys2@v2.35.0'
     '.github/workflows/labels-automation.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
@@ -190,9 +190,9 @@ dependencies:
         commit: 'sha1-ad272ff24e4a8593bf18a951a154ae6af93b26b8'
         owner_id: 3511026
         repo_id: 312027768
-    'msys2/setup-msys2@v2.34.0':
-        ref: 'v2.34.0'
-        commit: 'sha1-3c51bf698df1e37b2261f53cb67797b97761185c'
+    'msys2/setup-msys2@v2.35.0':
+        ref: 'v2.35.0'
+        commit: 'sha1-44f5200f40cc9c28b5d3fdc83540783f92d61f5e'
         owner_id: 6759993
         repo_id: 213203501
     'pedrolamas/handlebars-action@2995d7eadacbc8f2f6ab8431a01d84a5fa3b8bb4':
