@@ -268,14 +268,12 @@ void ModFilterWidget::loadVersionList()
         });
         connect(m_versionListLoadTask.get(), &Task::finished, this, [this] {
             // NOTE(TheKodeToad): if we don't block these signals it causes an unnecessary refresh
-            m_ui->version->blockSignals(true);
-            m_ui->versions->blockSignals(true);
+            const QSignalBlocker versionBlock(m_ui->version);
+            const QSignalBlocker versionsBlock(m_ui->versions);
             m_versionsProxy->setSourceModel(m_versionList.get());
-            if (m_instance != nullptr) {
+            if (m_instance) {
                 selectInstanceVersion();
             }
-            m_ui->versions->blockSignals(false);
-            m_ui->version->blockSignals(false);
         });
 
         if (!m_versionListLoadTask->isRunning()) {
