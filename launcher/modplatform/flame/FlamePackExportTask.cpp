@@ -337,6 +337,8 @@ void FlamePackExportTask::buildZip()
     setStatus(tr("Adding files..."));
     setProgress(4, 5);
 
+    // CurseForge manifests don't store paths, so importing picks the folder from the project type
+    // datapacks not classed as such would end up in the wrong folder, so keep them in overrides
     resolvedFiles.removeIf([this](const QMap<QString, ResolvedFile>::iterator& it) {
         return m_gameRoot.relativeFilePath(it.key()).startsWith("datapacks/") && it->type != ModPlatform::ResourceType::DataPack;
     });
