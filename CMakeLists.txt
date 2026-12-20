@@ -164,10 +164,8 @@ else()
         # Shrink binaries more
         "$<$<AND:$<PLATFORM_ID:Linux>,$<CONFIG:Release,RelWithDebInfo>>:-Wl,--gc-sections>"
 
-        # MinGW-exclusive
-        # ATL's pack list needs more than the default 1 Mib stack on windows
         # -mguard=cf is required in the linker to fully apply
-        "$<$<PLATFORM_ID:Windows>:-Wl,--stack,8388608;-mguard=cf>"
+        "$<$<PLATFORM_ID:Windows>:-mguard=cf>"
     )
 endif()
 
