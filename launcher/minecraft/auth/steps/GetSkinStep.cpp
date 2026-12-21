@@ -31,7 +31,11 @@ void GetSkinStep::perform()
 
 void GetSkinStep::onRequestDone(QByteArray* response)
 {
-    if (m_request->error() == QNetworkReply::NoError)
+    if (m_request->error() == QNetworkReply::NoError) {
         m_data->minecraftProfile.skin.data = *response;
+    } else {
+        qWarning() << "Could not download skin:" << m_request->errorString();
+        // don't care if it fails
+    }
     emit finished(AccountTaskState::WORKING, tr("Got skin"));
 }
