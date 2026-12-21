@@ -15,7 +15,7 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'azure/artifact-signing-action@v2.0.0'
-        - 'azure/login@v3.1.0'
+        - 'azure/login@v3.1.1'
         - 'hendrikmuhs/ccache-action@v1.2.23'
         - 'ilammy/msvc-dev-cmd@v1.13.0'
         - 'jurplel/install-qt-action@v4.5.0'
@@ -112,9 +112,9 @@ dependencies:
         repo_id: 771200572
         uses:
             - 'actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7'
-    'azure/login@v3.1.0':
-        ref: 'v3.1.0'
-        commit: 'sha1-a641126d1b8aa4d1fa005f4f92df94a3a4c4c906'
+    'azure/login@v3.1.1':
+        ref: 'v3.1.1'
+        commit: 'sha1-dd104cccd42cbd608de2c6d3d0c5822097a29b4e'
         owner_id: 6844498
         repo_id: 210798615
     'cachix/cachix-action@v18':
