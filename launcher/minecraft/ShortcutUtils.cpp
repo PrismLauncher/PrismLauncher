@@ -146,6 +146,12 @@ bool createInstanceShortcut(const Shortcut& shortcut, const QString& filePath)
     QMessageBox::critical(shortcut.parent, QObject::tr("Create Shortcut"), QObject::tr("Not supported on your platform!"));
     return false;
 #endif
+
+    if (APPLICATION->dataPathOverriden()) {
+        // https://github.com/PrismLauncher/PrismLauncher/issues/5921
+        args.append({ "--dir", APPLICATION->dataRoot() });
+    }
+
     args.append({ "--launch", shortcut.instance->uuid() });
     args.append(shortcut.extraArgs);
 

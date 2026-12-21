@@ -391,10 +391,12 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         // on command line
         adjustedBy = "Command line";
         dataPath = QDir(dirParam).absolutePath();
+        m_dataPathOverriden = true;
     } else if (dataDirEnv = QProcessEnvironment::systemEnvironment().value(QString("%1_DATA_DIR").arg(BuildConfig.LAUNCHER_NAME.toUpper()));
                !dataDirEnv.isEmpty()) {
         adjustedBy = "System environment";
         dataPath = QDir(dataDirEnv).absolutePath();
+        m_dataPathOverriden = true;
     } else {
         QDir foo;
         if (DesktopServices::isSnap()) {
