@@ -154,6 +154,7 @@ class ResourcePage : public QWidget, public BasePage {
 
    private:
     bool m_suppressInitialSearch = false;
+    bool m_searchQueued = true;
 };
 
 }  // namespace ResourceDownload

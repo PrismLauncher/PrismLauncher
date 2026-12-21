@@ -146,12 +146,13 @@ void ResourcePage::openedImpl()
     m_ui->resourceSelectionButton->setText(tr("Select %1 for download").arg(resourceString()));
 
     auto currentPack = getCurrentPack();
-    bool hasSelectedPack = currentPack && currentPack->versionsLoaded;
 
     if (m_ui->packView->currentIndex().isValid()) {
         versionListUpdated(m_ui->packView->currentIndex());
     }
-    if (!m_suppressInitialSearch && !hasSelectedPack) {
+    // NOTE: we don't trigger this unless the search has actually changed otherwise the mod is unselected
+    if (!m_suppressInitialSearch && m_searchQueued) {
+        m_searchQueued = false;
         triggerSearch();
     } else {
         m_suppressInitialSearch = false;
@@ -193,7 +194,15 @@ QString ResourcePage::getSearchTerm() const
 
 void ResourcePage::setSearchTerm(const QString& term)
 {
+    if (term == m_ui->searchEdit->text()) {
+        return;
+    }
     m_ui->searchEdit->setText(term);
+    if (isOpened) {
+        triggerSearch();
+    } else {
+        m_searchQueued = true;
+    }
 }
 
 void ResourcePage::addSortings()
