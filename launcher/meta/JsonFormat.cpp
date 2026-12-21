@@ -78,8 +78,7 @@ Result<Meta::Version::Ptr> parseVersionInternal(const QJsonObject& obj)
     TRY_INTO(const auto& version, parseCommonVersion(uid, obj))
 
     TRY_INTO(const auto& data,
-             OneSixVersionFormat::versionFileFromJson(QJsonDocument(obj), QString("%1/%2.json").arg(version->uid(), version->version()),
-                                                      obj.contains("order")))
+             OneSixVersionFormat::versionFileFromJson(QJsonDocument(obj), QString("%1/%2.json").arg(version->uid(), version->version())))
     version->setData(data);
     return version;
 }

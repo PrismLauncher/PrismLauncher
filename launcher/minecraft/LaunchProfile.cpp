@@ -138,28 +138,6 @@ static int findLibraryByName(QList<LibraryPtr>* haystack, const GradleSpecifier&
     return retval;
 }
 
-void LaunchProfile::applyMods(const QList<LibraryPtr>& mods)
-{
-    QList<LibraryPtr>* list = &m_mods;
-    for (auto& mod : mods) {
-        auto modCopy = Library::limitedCopy(mod);
-
-        // find the mod by name.
-        const int index = findLibraryByName(list, mod->rawName());
-        // mod not found? just add it.
-        if (index < 0) {
-            list->append(modCopy);
-            return;
-        }
-
-        auto existingLibrary = list->at(index);
-        // if we are higher it means we should update
-        if (Version(mod->version()) > Version(existingLibrary->version())) {
-            list->replace(index, modCopy);
-        }
-    }
-}
-
 void LaunchProfile::applyCompatibleJavaMajors(QList<int>& javaMajor)
 {
     m_compatibleJavaMajors.append(javaMajor);

@@ -106,24 +106,6 @@ std::shared_ptr<class Meta::VersionList> Component::getVersionList() const
     return nullptr;
 }
 
-int Component::getOrder()
-{
-    if (m_orderOverride)
-        return m_order;
-
-    auto vfile = getVersionFile();
-    if (vfile) {
-        return vfile->order;
-    }
-    return 0;
-}
-
-void Component::setOrder(int order)
-{
-    m_orderOverride = true;
-    m_order = order;
-}
-
 QString Component::getID()
 {
     return m_uid;
