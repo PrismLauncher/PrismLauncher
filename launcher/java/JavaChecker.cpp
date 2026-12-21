@@ -175,10 +175,6 @@ void JavaChecker::error(QProcess::ProcessError err)
 {
     if (err == QProcess::FailedToStart) {
         qDebug() << "Java checker has failed to start:" << m_process->errorString();
-        qDebug() << "Process environment:";
-        qDebug() << m_process->environment();
-        qDebug() << "Native environment:";
-        qDebug() << QProcessEnvironment::systemEnvironment().toStringList();
         m_killTimer.stop();
 
         Result result = {
