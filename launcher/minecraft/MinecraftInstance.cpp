@@ -78,12 +78,12 @@
 
 #include "icons/IconList.h"
 
+#include "mod/DataPackFolderModel.h"
 #include "mod/Mod.h"
 #include "mod/ModFolderModel.h"
 #include "mod/ResourcePackFolderModel.h"
 #include "mod/ShaderPackFolderModel.h"
 #include "mod/TexturePackFolderModel.h"
-#include "mod/DataPackFolderModel.h"
 
 #include "WorldList.h"
 
@@ -768,10 +768,16 @@ QStringList MinecraftInstance::processMinecraftArgs(AuthSessionPtr session, Mine
     if (targetToJoin) {
         if (!targetToJoin->address.isEmpty()) {
             if (profile->hasTrait("feature:is_quick_play_multiplayer")) {
-                args << "--quickPlayMultiplayer" << targetToJoin->address + ':' + QString::number(targetToJoin->port);
+                if (targetToJoin->port.has_value()) {
+                    args << "--quickPlayMultiplayer" << targetToJoin->address + ':' + QString::number(targetToJoin->port.value());
+                } else {
+                    args << "--quickPlayMultiplayer" << targetToJoin->address;
+                }
             } else {
                 args << "--server" << targetToJoin->address;
-                args << "--port" << QString::number(targetToJoin->port);
+                if (targetToJoin->port.has_value()) {
+                    args << "--port" << QString::number(targetToJoin->port.value());
+                }
             }
         } else if (!targetToJoin->world.isEmpty() && profile->hasTrait("feature:is_quick_play_singleplayer")) {
             args << "--quickPlaySingleplayer" << targetToJoin->world;
@@ -823,7 +829,9 @@ QString MinecraftInstance::createLaunchScript(AuthSessionPtr session, MinecraftT
     if (targetToJoin) {
         if (!targetToJoin->address.isEmpty()) {
             launchScript += "serverAddress " + targetToJoin->address + "\n";
-            launchScript += "serverPort " + QString::number(targetToJoin->port) + "\n";
+            if (targetToJoin->port.has_value()) {
+                launchScript += "serverPort " + QString::number(targetToJoin->port.value()) + "\n";
+            }
         } else if (!targetToJoin->world.isEmpty()) {
             launchScript += "worldName " + targetToJoin->world + "\n";
         }
@@ -1171,7 +1179,7 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
         }
     }
 
-    if (targetToJoin && targetToJoin->port == 25565) {
+    if (targetToJoin && targetToJoin->port.value_or(25565) == 25565) {
         // Resolve server address to join on launch
         auto step = makeShared<LookupServerAddress>(pptr);
         step->setLookupAddress(targetToJoin->address);
