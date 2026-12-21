@@ -254,7 +254,11 @@ void ExternalResourcesPage::addItem()
 void ExternalResourcesPage::removeItem()
 {
     auto selection = m_filterModel->mapSelectionToSource(m_ui->treeView->selectionModel()->selection());
+    removeItems(selection);
+}
 
+void ExternalResourcesPage::removeItems(const QItemSelection& selection)
+{
     int count = 0;
     bool folder = false;
     for (auto& i : selection.indexes()) {
@@ -270,22 +274,28 @@ void ExternalResourcesPage::removeItem()
 
     QString text;
     bool multiple = count > 1;
-
-    if (multiple) {
-        text = tr("You are about to remove %n items.\n"
-                  "These items will be sent to your %1 if possible - if not they will be permanently gone!\n\n"
-                  "Are you sure?",
-                  "", count)
-                   .arg(GuiUtil::trashName());
-    } else if (folder) {
+    bool gameRunning = m_instance != nullptr && m_instance->isRunning();
+    if (!multiple && folder) {
         text = tr("You are about to remove the folder \"%1\".\n"
-                  "This folder will be sent to your %2 if possible - if not it will be permanently gone!\n\n"
-                  "Are you sure?")
+                  "This folder will be sent to your %2 if possible - if not it will be permanently gone!")
                    .arg(m_model->at(selection.indexes().at(0).row()).fileinfo().fileName())
+                   .arg(GuiUtil::trashName());
+    } else if (multiple || gameRunning) {
+        text = tr("You are about to remove %n items.\n"
+                  "These items will be sent to your %1 if possible - if not they will be permanently gone!",
+                  "", count)
                    .arg(GuiUtil::trashName());
     }
 
+    if (gameRunning) {
+        text +=
+            "\n\n" +
+            tr("Minecraft is currently running, so removing certain files is not advised since it could cause crashing or other issues!");
+    }
+
     if (!text.isEmpty()) {
+        text += "\n\n" + tr("Are you sure you would like to continue?");
+
         auto response = CustomMessageBox::selectable(this, tr("Confirm Removal"), text, QMessageBox::Warning,
                                                      QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
                             ->exec();
@@ -295,22 +305,6 @@ void ExternalResourcesPage::removeItem()
         }
     }
 
-    removeItems(selection);
-}
-
-void ExternalResourcesPage::removeItems(const QItemSelection& selection)
-{
-    if (m_instance != nullptr && m_instance->isRunning()) {
-        auto response = CustomMessageBox::selectable(this, tr("Confirm Delete"),
-                                                     tr("If you remove this resource while the game is running it may crash your game.\n"
-                                                        "Are you sure you want to do this?"),
-                                                     QMessageBox::Warning, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
-                            ->exec();
-
-        if (response != QMessageBox::Yes) {
-            return;
-        }
-    }
     m_model->deleteResources(selection.indexes());
 }
 

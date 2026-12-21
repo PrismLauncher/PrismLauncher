@@ -38,12 +38,14 @@
 
 #include "ModFolderPage.h"
 #include "minecraft/mod/Resource.h"
+#include "ui/GuiUtil.h"
 #include "ui/dialogs/ExportToModListDialog.h"
 #include "ui/dialogs/InstallLoaderDialog.h"
 #include "ui_ExternalResourcesPage.h"
 
 #include <QAbstractItemModel>
 #include <QAction>
+#include <QCheckBox>
 #include <QEvent>
 #include <QKeyEvent>
 #include <QMenu>
@@ -144,43 +146,62 @@ void ModFolderPage::updateFrame(const QModelIndex& current)
 
 void ModFolderPage::removeItems(const QItemSelection& selection)
 {
-    if (m_instance != nullptr && m_instance->isRunning()) {
-        auto response = CustomMessageBox::selectable(this, tr("Confirm Delete"),
-                                                     tr("If you remove mods while the game is running it may crash your game.\n"
-                                                        "Are you sure you want to do this?"),
-                                                     QMessageBox::Warning, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
-                            ->exec();
-
-        if (response != QMessageBox::Yes) {
-            return;
+    int count = 0;
+    for (auto& i : selection.indexes()) {
+        if (i.column() == 0) {
+            count++;
         }
     }
+
+    QString text;
+    bool multiple = count > 1;
+    bool gameRunning = m_instance != nullptr && m_instance->isRunning();
 
     auto indexes = selection.indexes();
     auto affected = m_model->getAffectedMods(indexes, EnableAction::DISABLE);
-    if (!affected.isEmpty()) {
-        auto* box = CustomMessageBox::selectable(this, tr("Confirm Disable"),
-                                                 tr("The mods you are trying to delete are required by %1 mods.\n"
-                                                    "Do you want to disable them?")
-                                                     .arg(affected.length()),
-                                                 QMessageBox::Warning, QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
-                                                 QMessageBox::Cancel);
-        QString details = tr("The following mods depend on the mod(s) you want to remove:");
-        for (auto indx : affected) {
-            const Mod& mod = m_model->at(indx.row());
-            details += QString("\n- %1 (%2)").arg(mod.name(), mod.internalId());
-        }
-        box->setDetailedText(details);
-        const auto response = box->exec();
 
-        if (response == QMessageBox::Cancel) {
+    if (multiple || gameRunning || !affected.empty()) {
+        text = tr("You are about to remove %n mod(s).\n"
+                  "These mods will be sent to your %1 if possible - if not they will be permanently gone!",
+                  "", count)
+                   .arg(GuiUtil::trashName());
+    }
+
+    if (gameRunning) {
+        text += "\n\n" + tr("Minecraft is currently running, so removing mods could cause crashes!");
+    }
+
+    if (!text.isEmpty()) {
+        text += "\n\n" + tr("Are you sure you would like to continue?");
+
+        QMessageBox messageBox(QMessageBox::Warning, tr("Confirm Removal"), text, QMessageBox::Yes | QMessageBox::No, this);
+        messageBox.setDefaultButton(QMessageBox::No);
+
+        if (!affected.isEmpty()) {
+            auto* disableDependentsCheckBox = new QCheckBox(&messageBox);
+            disableDependentsCheckBox->setText(
+                tr("Disable %n mod(s) which depend on the removed mods (recommended)", "", static_cast<int>(affected.count())));
+            disableDependentsCheckBox->setChecked(true);
+            messageBox.setCheckBox(disableDependentsCheckBox);
+
+            QString details = "The following mods depend on the mod(s) you want to remove:";
+            for (auto indx : affected) {
+                const Mod& mod = m_model->at(indx.row());
+                details += QString("\n- %1 (%2)").arg(mod.name(), mod.internalId());
+            }
+            messageBox.setDetailedText(details);
+        }
+
+        if (messageBox.exec() != QMessageBox::Yes) {
             return;
         }
-        if (response == QMessageBox::Yes) {
+
+        if (messageBox.checkBox() != nullptr && messageBox.checkBox()->isChecked()) {
             m_model->setResourceEnabled(affected, EnableAction::DISABLE);
         }
     }
-    m_model->deleteResources(indexes);
+
+    m_model->deleteResources(selection.indexes());
 }
 
 void ModFolderPage::downloadMods()
