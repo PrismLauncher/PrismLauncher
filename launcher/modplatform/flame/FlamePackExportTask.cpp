@@ -97,8 +97,8 @@ void FlamePackExportTask::collectHashes()
             }))
             continue;
 
-        if (relative.startsWith("resourcepacks/") &&
-            (relative.endsWith(".zip") || relative.endsWith(".zip.disabled"))) {  // is resourcepack
+        if ((relative.startsWith("resourcepacks/") || relative.startsWith("datapacks/")) &&
+            (relative.endsWith(".zip") || relative.endsWith(".zip.disabled"))) {  // is resourcepack or datapack
             auto hashTask = Hashing::createHasher(file.absoluteFilePath(), ModPlatform::ResourceProvider::FLAME);
             connect(hashTask.get(), &Hashing::Hasher::resultsReady, this, [this, relative, file](QString hash) {
                 if (m_state == Task::State::Running) {
@@ -264,6 +264,7 @@ void FlamePackExportTask::getProjectsInfo()
                 if (val.addonId == response->addonId) {
                     val.name = response->name;
                     val.slug = response->slug;
+                    val.type = response->resourceType;
                     QStringList authors;
                     for (const auto& author : response->authors) {
                         authors << author.name;
@@ -303,6 +304,7 @@ void FlamePackExportTask::getProjectsInfo()
                         if (val.addonId == pack.addonId) {
                             val.name = pack.name;
                             val.slug = pack.slug;
+                            val.type = pack.resourceType;
                             QStringList authors;
                             for (const auto& author : pack.authors) {
                                 authors << author.name;
@@ -334,6 +336,12 @@ void FlamePackExportTask::buildZip()
 {
     setStatus(tr("Adding files..."));
     setProgress(4, 5);
+
+    // CurseForge manifests don't store paths, so importing picks the folder from the project type
+    // datapacks not classed as such would end up in the wrong folder, so keep them in overrides
+    resolvedFiles.removeIf([this](const QMap<QString, ResolvedFile>::iterator& it) {
+        return m_gameRoot.relativeFilePath(it.key()).startsWith("datapacks/") && it->type != ModPlatform::ResourceType::DataPack;
+    });
 
     auto zipTask = makeShared<MMCZip::ExportToZipTask>(m_options.output, m_gameRoot, m_files, "overrides/", true);
     zipTask->addExtraFile("manifest.json", generateIndex());

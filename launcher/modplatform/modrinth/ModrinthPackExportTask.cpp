@@ -91,12 +91,20 @@ void ModrinthPackExportTask::collectFiles()
 void ModrinthPackExportTask::collectHashes()
 {
     setStatus(tr("Finding file hashes..."));
+
+    QStringList finalPrefixes = PREFIXES;
+
+    const auto dataPacksPrefix = gameRoot.relativeFilePath(instance->dataPacksDir()) + '/';
+    finalPrefixes.append(dataPacksPrefix);
+
     for (const QFileInfo& file : files) {
         QCoreApplication::processEvents();
 
         const QString relative = gameRoot.relativeFilePath(file.absoluteFilePath());
         // require sensible file types
-        if (!std::ranges::any_of(PREFIXES, [&relative](const QString& prefix) { return relative.startsWith(prefix); })) {
+        const bool isWorldDataPack = relative.startsWith("saves/") && file.dir().dirName() == "datapacks";
+        if (!isWorldDataPack &&
+            !std::ranges::any_of(finalPrefixes, [&relative](const QString& prefix) { return relative.startsWith(prefix); })) {
             continue;
         }
         if (!std::ranges::any_of(FILE_EXTENSIONS, [&relative](const QString& extension) {
