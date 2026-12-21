@@ -210,6 +210,7 @@
      <bool>true</bool>
     </property>
     <addaction name="actionClearMetadata"/>
+    <addaction name="actionPruneAssets"/>
     <addaction name="actionReportBug"/>
     <addaction name="actionViewLog"/>
     <addaction name="actionAddToPATH"/>
@@ -853,6 +854,17 @@
    </property>
    <property name="menuRole">
     <enum>QAction::MenuRole::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionPruneAssets">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="text">
+    <string>Clear Unused &amp;Assets</string>
+   </property>
+   <property name="toolTip">
+    <string>Clear assets installed instances are no longer using, including game and library JARs.</string>
    </property>
   </action>
  </widget>
