@@ -372,7 +372,7 @@ void ModFolderPage::exportModMetadata()
         selectedMods = m_model->allMods();
     }
 
-    std::ranges::sort(selectedMods, [](const Mod* a, const Mod* b) { return a->name() < b->name(); });
+    std::ranges::sort(selectedMods, [](const Mod* a, const Mod* b) { return a->compare(*b, SortType::Name); });
     ExportToModListDialog dlg(m_instance->name(), selectedMods, this);
     dlg.exec();
 }
