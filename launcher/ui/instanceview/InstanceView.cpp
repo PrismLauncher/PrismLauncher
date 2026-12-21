@@ -35,6 +35,7 @@
 
 #include "InstanceView.h"
 
+#include <QAbstractProxyModel>
 #include <QAccessible>
 #include <QApplication>
 #include <QCache>
@@ -457,8 +458,16 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
     option.widget = this;
 
     if (model()->rowCount() == 0) {
+        auto* proxyModel = qobject_cast<QAbstractProxyModel*>(model());
+        bool filtered = proxyModel != nullptr && proxyModel->sourceModel()->rowCount() != 0;
+
         painter.save();
-        QString emptyString = tr("Welcome!") + "\n" + tr("Click \"Add Instance\" to get started.");
+        QString emptyString;
+        if (filtered) {
+            emptyString = tr("No instances found matching the search");
+        } else {
+            emptyString = tr("Welcome!") + "\n" + tr("Click \"Add Instance\" to get started.");
+        }
 
         // calculate the rect for the overlay
         painter.setRenderHint(QPainter::Antialiasing, true);

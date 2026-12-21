@@ -340,7 +340,28 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+        ui->verticalLayout->insertWidget(0, view);
+
+        // NOTE: change the background so that it feels like part of the instance view
+        ui->filterBar->setBackgroundRole(QPalette::Base);
+        ui->filterBar->setAutoFillBackground(true);
+
+        connect(ui->searchBar, &QLineEdit::textChanged, proxymodel, &InstanceProxyModel::setSearchTerm);
+
+        // NOTE: qt designer doesn't seem to support user data
+        ui->sortComboBox->addItem("Sort by name", "Name");
+        ui->sortComboBox->addItem("Sort by last launch", "LastLaunch");
+        ui->sortComboBox->addItem("Sort by time played", "Playtime");
+
+        const auto sortMode = APPLICATION->settings()->get("InstSortMode");
+        ui->sortComboBox->setCurrentIndex(ui->sortComboBox->findData(sortMode));
+
+        connect(ui->sortComboBox, &QComboBox::currentIndexChanged, this, [this] {
+            const auto newSortMode = ui->sortComboBox->currentData();
+            APPLICATION->settings()->set("InstSortMode", newSortMode);
+            proxymodel->invalidate();
+            proxymodel->sort(0);
+        });
     }
     // The cat background
     {
@@ -1255,11 +1276,20 @@ void MainWindow::setSelectedInstanceById(const QString& id)
     if (id.isNull())
         return;
     const QModelIndex index = APPLICATION->instances()->getInstanceIndexById(id);
-    if (index.isValid()) {
-        QModelIndex selectionIndex = proxymodel->mapFromSource(index);
-        view->selectionModel()->setCurrentIndex(selectionIndex, QItemSelectionModel::ClearAndSelect);
-        updateStatusCenter();
+    if (!index.isValid()) {
+        return;
     }
+    QModelIndex selectionIndex = proxymodel->mapFromSource(index);
+    // NOTE: clear search so that the instance can properly be selected
+    if (!selectionIndex.isValid()) {
+        ui->searchBar->setText(QString());
+        selectionIndex = proxymodel->mapFromSource(index);
+    }
+    if (!selectionIndex.isValid()) {
+        return;
+    }
+    view->selectionModel()->setCurrentIndex(selectionIndex, QItemSelectionModel::ClearAndSelect);
+    updateStatusCenter();
 }
 
 void MainWindow::on_actionChangeInstGroup_triggered()

@@ -58,23 +58,9 @@
 #include <QApplication>
 #include <QProcess>
 
-// FIXME: possibly move elsewhere
-enum InstSortMode {
-    // Sort alphabetically by name.
-    Sort_Name,
-    // Sort by which instance was launched most recently.
-    Sort_LastLaunch,
-    // Sort by which instance has the most playtime.
-    Sort_Playtime,
-};
-
 LauncherPage::LauncherPage(QWidget* parent) : QWidget(parent), ui(new Ui::LauncherPage)
 {
     ui->setupUi(this);
-
-    ui->sortingModeGroup->setId(ui->sortByNameBtn, Sort_Name);
-    ui->sortingModeGroup->setId(ui->sortLastLaunchedBtn, Sort_LastLaunch);
-    ui->sortingModeGroup->setId(ui->sortByPlaytimeBtn, Sort_Playtime);
 
     loadSettings();
 
@@ -265,20 +251,6 @@ void LauncherPage::applySettings()
     s->set("MoveModsFromDownloadsDir", ui->downloadsDirMoveCheckBox->isChecked());
 
     // Instance
-    auto sortMode = (InstSortMode)ui->sortingModeGroup->checkedId();
-    switch (sortMode) {
-        case Sort_LastLaunch:
-            s->set("InstSortMode", "LastLaunch");
-            break;
-        case Sort_Playtime:
-            s->set("InstSortMode", "Playtime");
-            break;
-        case Sort_Name:
-        default:
-            s->set("InstSortMode", "Name");
-            break;
-    }
-
     if (ui->askToRenameDirBtn->isChecked()) {
         s->set("InstRenamingMode", "AskEverytime");
     } else if (ui->alwaysRenameDirBtn->isChecked()) {
@@ -343,15 +315,6 @@ void LauncherPage::loadSettings()
     ui->downloadsDirMoveCheckBox->setChecked(s->get("MoveModsFromDownloadsDir").toBool());
 
     // Instance
-    QString sortMode = s->get("InstSortMode").toString();
-    if (sortMode == "LastLaunch") {
-        ui->sortLastLaunchedBtn->setChecked(true);
-    } else if (sortMode == "Playtime") {
-        ui->sortByPlaytimeBtn->setChecked(true);
-    } else {
-        ui->sortByNameBtn->setChecked(true);
-    }
-
     ui->editInstanceOnDoubleClick->setChecked(s->get("EditInstanceOnDoubleClick").toBool());
 
     QString renamingMode = s->get("InstRenamingMode").toString();
