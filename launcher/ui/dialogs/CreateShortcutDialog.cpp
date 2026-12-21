@@ -214,7 +214,7 @@ void CreateShortcutDialog::createShortcut()
     if (ui->targetCheckbox->isChecked()) {
         if (ui->worldTarget->isChecked()) {
             targetString = tr("world");
-            extraArgs = { "--world", ui->worldSelectionBox->currentData().toString() };
+            extraArgs = { "--world", ui->worldSelectionBox->currentData(WorldList::FolderRole).toString() };
         } else if (ui->serverTarget->isChecked()) {
             targetString = tr("server");
             extraArgs = { "--server", ui->serverAddressBox->text() };
