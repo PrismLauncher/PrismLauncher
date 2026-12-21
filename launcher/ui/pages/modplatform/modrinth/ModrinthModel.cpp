@@ -99,15 +99,8 @@ auto ModpackListModel::data(const QModelIndex& index, int role) const -> QVarian
 
     auto pack = m_modpacks.at(pos);
     switch (role) {
-        case Qt::ToolTipRole: {
-            if (pack->description.length() > 100) {
-                // some magic to prevent to long tooltips and replace html linebreaks
-                QString edit = pack->description.left(97);
-                edit = edit.left(edit.lastIndexOf("<br>")).left(edit.lastIndexOf(" ")).append("...");
-                return edit;
-            }
+        case Qt::ToolTipRole:
             return pack->description;
-        }
         case Qt::DecorationRole: {
             if (m_logoMap.contains(pack->logoName)) {
                 return m_logoMap.value(pack->logoName);

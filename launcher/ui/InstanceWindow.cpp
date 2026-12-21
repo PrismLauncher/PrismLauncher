@@ -41,6 +41,7 @@
 #include <QHBoxLayout>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QShortcut>
 #include <QScrollBar>
 #include <QTimer>
 
@@ -53,6 +54,11 @@
 InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : QMainWindow(parent), m_instance(instance)
 {
     setAttribute(Qt::WA_DeleteOnClose);
+
+    // FIXME: This is kinda weird. and bad. We need some kind of managed shutdown.
+    // See also: MainWindow::MainWindow.
+    auto q = new QShortcut(QKeySequence::Quit, this);
+    connect(q, &QShortcut::activated, APPLICATION, &Application::quit);
 
     auto icon = APPLICATION->icons()->getIcon(m_instance->iconKey());
     QString windowTitle = tr("Console window for ") + m_instance->name();
