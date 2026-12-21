@@ -174,6 +174,8 @@ class Application : public QApplication {
 
     bool isPortable() const { return m_portable; }
 
+    bool dataPathOverriden() const { return m_dataPathOverriden; }
+
     Capabilities capabilities() const { return m_capabilities; }
 
     /*!
@@ -263,6 +265,7 @@ class Application : public QApplication {
     Status m_status = Application::StartingUp;
     Capabilities m_capabilities;
     bool m_portable = false;
+    bool m_dataPathOverriden = false;
 
 #ifdef Q_OS_MACOS
     Qt::ApplicationState m_prevAppState = Qt::ApplicationInactive;

@@ -35,15 +35,16 @@
  *      limitations under the License.
  */
 
+#include <QIdentityProxyModel>
 #include <QLayout>
 #include <QPushButton>
-#include <QIdentityProxyModel>
 
 #include "CreateShortcutDialog.h"
 #include "ui_CreateShortcutDialog.h"
 
 #include "ui/dialogs/IconPickerDialog.h"
 
+#include "Application.h"
 #include "BaseInstance.h"
 #include "DesktopServices.h"
 #include "FileSystem.h"
