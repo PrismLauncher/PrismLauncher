@@ -37,8 +37,8 @@
 
 #include <QLayout>
 #include <QPushButton>
+#include <QIdentityProxyModel>
 
-#include "BuildConfig.h"
 #include "CreateShortcutDialog.h"
 #include "ui_CreateShortcutDialog.h"
 
@@ -47,13 +47,33 @@
 #include "BaseInstance.h"
 #include "DesktopServices.h"
 #include "FileSystem.h"
-#include "InstanceList.h"
 #include "icons/IconList.h"
 
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/ShortcutUtils.h"
 #include "minecraft/WorldList.h"
 #include "minecraft/auth/AccountList.h"
+
+namespace {
+// TODO: use this in other places too, like MinecraftSettingsWidget
+class WorldProxyModel : public QIdentityProxyModel {
+   public:
+    using Super = QIdentityProxyModel;
+    using Super::Super;
+
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override
+    {
+        if (role == Qt::DisplayRole) {
+            QString name = Super::data(index.siblingAtColumn(WorldList::NameColumn)).toString();
+            QString gameType = Super::data(index.siblingAtColumn(WorldList::GameModeColumn)).toString();
+            QString lastPlayed = Super::data(index.siblingAtColumn(WorldList::LastPlayedColumn)).toString();
+            return tr("%1 [%2] - Last Played: %3").arg(name, gameType, lastPlayed);
+        }
+
+        return Super::data(index, role);
+    }
+};
+}  // namespace
 
 CreateShortcutDialog::CreateShortcutDialog(MinecraftInstance* instance, QWidget* parent)
     : QDialog(parent), ui(new Ui::CreateShortcutDialog), m_instance(instance)
@@ -90,12 +110,9 @@ CreateShortcutDialog::CreateShortcutDialog(MinecraftInstance* instance, QWidget*
 
     // Populate worlds
     if (m_QuickJoinSupported) {
-        for (const auto& world : worldList->allWorlds()) {
-            // Entry name: World Name [Game Mode] - Last Played: DateTime
-            QString entry_name = tr("%1 [%2] - Last Played: %3")
-                                     .arg(world.name(), world.gameType().toTranslatedString(), world.lastPlayed().toString(Qt::ISODate));
-            ui->worldSelectionBox->addItem(entry_name, world.name());
-        }
+        auto* worldSelection = new WorldProxyModel(ui->worldSelectionBox);
+        worldSelection->setSourceModel(worldList);
+        ui->worldSelectionBox->setModel(worldSelection);
     }
 
     // Populate accounts
@@ -175,7 +192,7 @@ void CreateShortcutDialog::stateChanged()
     QString result = m_instance->name();
     if (ui->targetCheckbox->isChecked()) {
         if (ui->worldTarget->isChecked())
-            result = tr("%1 - %2").arg(result, ui->worldSelectionBox->currentData().toString());
+            result = tr("%1 - %2").arg(result, ui->worldSelectionBox->currentData(WorldList::NameRole).toString());
         else if (ui->serverTarget->isChecked())
             result = tr("%1 - Server %2").arg(result, ui->serverAddressBox->text());
     }
