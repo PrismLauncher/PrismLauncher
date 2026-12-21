@@ -39,7 +39,7 @@ class AuthFlow : public Task {
     void stepFinished(AccountTaskState resultingState, QString message);
 
    private:
-    AccountTaskState m_taskState = AccountTaskState::STATE_CREATED;
+    AccountTaskState m_taskState = AccountTaskState::WORKING;
     QList<AuthStep::Ptr> m_steps;
     AuthStep::Ptr m_currentStep;
     AccountData* m_data = nullptr;
