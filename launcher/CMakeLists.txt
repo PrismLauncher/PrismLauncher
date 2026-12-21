@@ -1593,6 +1593,48 @@ if(WIN32 OR (UNIX AND APPLE))
     )
 endif()
 
+# Deploy copyright information from vcpkg
+if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+    file(READ "${CMAKE_SOURCE_DIR}/vcpkg.json" VCPKG_MANIFEST)
+    set(VCPKG_HOST_DEPS)
+
+    # Collect "host" (build) dependencies from vcpkg.json
+    # NOTE(@getchoo): Insane that CMake can even do this,,,
+    string(JSON VCPKG_DEP_LEN LENGTH "${VCPKG_MANIFEST}" dependencies)
+    math(EXPR VCPKG_DEP_END_INDEX "${VCPKG_DEP_LEN} - 1")
+    foreach(i RANGE 0 "${VCPKG_DEP_END_INDEX}")
+        string(JSON type TYPE "${VCPKG_MANIFEST}" dependencies ${i})
+        if(type STREQUAL "OBJECT")
+            string(JSON host ERROR_VARIABLE e GET "${VCPKG_MANIFEST}" dependencies ${i} host)
+            if(host)
+                string(JSON name GET "${VCPKG_MANIFEST}" dependencies ${i} name)
+                string(TOLOWER "${name}" normalized_name)
+                list(APPEND VCPKG_HOST_DEPS "${normalized_name}")
+            endif()
+        endif()
+    endforeach()
+
+    # This glob alone should filter out everything in cross-compilation situations
+    # But most of the time, the target and host triplet are the same and we will need to filter this directory
+    file(GLOB VCPKG_LICENSE_FILES "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/*/copyright")
+    foreach(license IN LISTS VCPKG_LICENSE_FILES)
+        cmake_path(GET license PARENT_PATH dep_dir)
+        cmake_path(GET dep_dir FILENAME dep_name)
+        string(TOLOWER "${dep_name}" name)
+
+        # So ignore the `vcpkg-` build dependencies and those in vcpkg.json
+        # WARN(@getchoo): This may still deploy transitive build dependencies. Be careful!!!
+        if(name MATCHES "^vcpkg-*" OR name IN_LIST VCPKG_HOST_DEPS)
+            continue()
+        endif()
+
+        install(FILES "${license}"
+            DESTINATION "${RESOURCES_DEST_DIR}/thirdparty"
+            RENAME "${name}.license"
+        )
+    endforeach()
+endif()
+
 find_program(CLANG_FORMAT clang-format OPTIONAL)
 if(CLANG_FORMAT)
     message(STATUS "Creating clang-format target")
