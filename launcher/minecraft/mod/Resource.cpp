@@ -2,7 +2,6 @@
 
 #include <QCoreApplication>
 #include <QFileInfo>
-#include <QCoreApplication>
 #include <QMetaObject>
 #include <QObject>
 #include <QRegularExpression>
