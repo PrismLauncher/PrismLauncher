@@ -29,8 +29,8 @@ runs:
   using: composite
 
   steps:
-      # NOTE: Avoid multiple matches for DLLs with CMake
-      # This will fallback to those provided by the toolchain (i.e., MSYS2, llvm-mingw)
+      # NOTE: Force windeployqt to use the libraries from our current toolchain
+      # https://github.com/qt/qtbase/blob/138f955f0b5e50e4a6c2ee1e78a2279db52ae9e3/src/tools/windeployqt/main.cpp#L1393
     - name: Cleanup Qt install (MinGW)
       if: ${{ inputs.msystem != '' }}
       shell: msys2 {0}

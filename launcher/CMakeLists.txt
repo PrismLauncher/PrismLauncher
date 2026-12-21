@@ -1534,7 +1534,20 @@ endif()
 # NOTE: it seems that this absolutely has to be here, and nowhere else.
 if(WIN32 OR (UNIX AND APPLE))
     if(WIN32)
-        set(QT_DEPLOY_TOOL_OPTIONS "--no-opengl-sw --no-quick-import --no-system-d3d-compiler --no-system-dxc-compiler --skip-plugin-types generic,networkinformation")
+        set(QT_DEPLOY_TOOL_ARGUMENTS
+                --no-opengl-sw
+                --no-quick-import
+                --no-system-d3d-compiler
+                --no-system-dxc-compiler
+                --skip-plugin-types generic,networkinformation
+        )
+
+        # Only deploy C++ runtime libraries on MinGW, since vcredist + GPL is a no-no
+        if(MSVC)
+            list(APPEND QT_DEPLOY_TOOL_ARGUMENTS --no-compiler-runtime)
+        endif()
+
+        list(JOIN QT_DEPLOY_TOOL_ARGUMENTS " " QT_DEPLOY_TOOL_OPTIONS)
     endif()
 
     qt_generate_deploy_script(
@@ -1549,17 +1562,17 @@ if(WIN32 OR (UNIX AND APPLE))
             PLUGINS_DIR ${PLUGIN_DEST_DIR}
             NO_OVERWRITE
             NO_TRANSLATIONS
-            NO_COMPILER_RUNTIME
             DEPLOY_TOOL_OPTIONS ${QT_DEPLOY_TOOL_OPTIONS}
         )"
     )
 
-    # Bundle our linked dependencies
+    # Deploy linked dependencies aside from Qt
+    # TODO(@getchoo): Remove after Qt 6.12 becomes a minimum, as Qt can take care of everything
+    # https://github.com/qt/qtbase/commit/6721d14c5b60c21fe2ddf6d66370444acc100c42
     install(
         RUNTIME_DEPENDENCY_SET LAUNCHER_DEPENDENCY_SET
         COMPONENT bundle
         DIRECTORIES
-            $ENV{PATH}
             ${CMAKE_SYSTEM_LIBRARY_PATH}
             ${QT_LIBS_DIR}
             ${QT_LIBEXECS_DIR}
@@ -1570,10 +1583,13 @@ if(WIN32 OR (UNIX AND APPLE))
             "^vcruntime.*\\.dll$"
         POST_EXCLUDE_REGEXES
             "system32"
+            "${QT_LIBS_DIR}"
+            "${QT_LIBEXECS_DIR}"
         LIBRARY DESTINATION ${LIBRARY_DEST_DIR}
         RUNTIME DESTINATION ${BINARY_DEST_DIR}
         FRAMEWORK DESTINATION ${FRAMEWORK_DEST_DIR}
     )
+
     # Deploy Qt plugins
     install(
         SCRIPT ${QT_DEPLOY_SCRIPT}
