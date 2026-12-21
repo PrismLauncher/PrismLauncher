@@ -35,6 +35,7 @@
 
 #include "InstanceView.h"
 
+#include <QAbstractProxyModel>
 #include <QAccessible>
 #include <QApplication>
 #include <QCache>
