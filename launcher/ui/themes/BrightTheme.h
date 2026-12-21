@@ -38,6 +38,7 @@
 
 class BrightTheme : public FusionTheme {
    public:
+    BrightTheme(QPalette systemPalette) : m_systemPalette(std::move(systemPalette)) {}
     virtual ~BrightTheme() {}
 
     QString id() override;
@@ -48,4 +49,7 @@ class BrightTheme : public FusionTheme {
     QPalette colorScheme() override;
     double fadeAmount() override;
     QColor fadeColor() override;
+
+   private:
+    QPalette m_systemPalette;
 };

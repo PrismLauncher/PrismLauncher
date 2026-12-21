@@ -61,8 +61,9 @@ QPalette DarkTheme::colorScheme()
     darkPalette.setColor(QPalette::ButtonText, Qt::white);
     darkPalette.setColor(QPalette::BrightText, Qt::red);
     darkPalette.setColor(QPalette::Link, QColor(47, 163, 198));
-    darkPalette.setColor(QPalette::Highlight, QColor(150, 219, 89));
-    darkPalette.setColor(QPalette::HighlightedText, Qt::black);
+    darkPalette.setColor(QPalette::Accent, m_systemPalette.color(QPalette::Normal, QPalette::Accent));
+    darkPalette.setColor(QPalette::Highlight, m_systemPalette.color(QPalette::Normal, QPalette::Highlight));
+    darkPalette.setColor(QPalette::HighlightedText, m_systemPalette.color(QPalette::Normal, QPalette::HighlightedText));
     darkPalette.setColor(QPalette::PlaceholderText, Qt::darkGray);
     return fadeInactive(darkPalette, fadeAmount(), fadeColor());
 }
