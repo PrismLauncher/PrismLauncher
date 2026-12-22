@@ -108,6 +108,7 @@ void InstanceCopyTask::executeTask()
         }
         FS::copy folderCopy(m_origInstance->instanceRoot(), m_stagingPath);
         folderCopy.matcher(m_matcher);
+        folderCopy.followSymlinks(false).copyDirectories(true);
 
         folderCopy(true);
         setProgress(0, folderCopy.totalCopied());
