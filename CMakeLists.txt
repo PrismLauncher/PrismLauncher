@@ -146,6 +146,8 @@ else()
         # MinGW-exclusive
         # NOTE(@getchoo): LLVM's MinGW driver doesn't directly implement CET flags, but it's still supported via `cf-protection`
         "$<$<PLATFORM_ID:Windows>:-mguard=cf>"
+        # See linker note below
+        "$<$<AND:$<PLATFORM_ID:Windows>,$<CONFIG:Debug,RelWithDebInfo>>:-gcodeview>"
 
         # Architecture-specific protections
         #
@@ -166,7 +168,15 @@ else()
 
         # -mguard=cf is required in the linker to fully apply
         "$<$<PLATFORM_ID:Windows>:-mguard=cf>"
+
+        # Emit PDBs since DWARF debuginfo is HUGE
+        "$<$<AND:$<PLATFORM_ID:Windows>,$<CONFIG:Debug,RelWithDebInfo>>:-Wl,--pdb=>"
     )
+
+    if(MINGW)
+        set(CMAKE_C_LINKER_SUPPORTS_PDB ON)
+        set(CMAKE_CXX_LINKER_SUPPORTS_PDB ON)
+    endif()
 endif()
 
 # Export compile commands for debug builds if we can (useful in LSPs like clangd)
