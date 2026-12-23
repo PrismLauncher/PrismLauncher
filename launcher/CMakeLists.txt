@@ -1510,6 +1510,9 @@ foreach(target ${Launcher_TARGETS})
         target_compile_options(${target} PRIVATE
             -Wall -Wextra -Wpedantic -Wno-unused-parameter -Wno-missing-field-initializers
         )
+
+        # See above note about ATL
+        target_link_options(${target} PRIVATE "$<$<PLATFORM_ID:Windows>:-Wl,--stack,8388608>")
     endif()
 
     # Wrangle in windows.h and its nastiness
