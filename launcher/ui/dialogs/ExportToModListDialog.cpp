@@ -33,11 +33,11 @@
 #include <QPushButton>
 
 const QHash<ExportToModList::Formats, QString> ExportToModListDialog::exampleLines = {
-    { ExportToModList::HTML, "<li><a href=\"{url}\">{name}</a> [{version}] by {authors}</li>" },
-    { ExportToModList::MARKDOWN, "[{name}]({url}) [{version}] by {authors}" },
-    { ExportToModList::PLAINTXT, "{name} ({url}) [{version}] by {authors}" },
-    { ExportToModList::JSON, R"({"name":"{name}","url":"{url}","version":"{version}","authors":"{authors}"},)" },
-    { ExportToModList::CSV, "{name},{url},{version},\"{authors}\"" },
+    { ExportToModList::HTML, "<li><a href=\"{url}\">{name}</a> [{version}] by {authors} in {side}</li>" },
+    { ExportToModList::MARKDOWN, "[{name}]({url}) [{version}] by {authors} in {side}" },
+    { ExportToModList::PLAINTXT, "{name} ({url}) [{version}] by {authors} in {side}" },
+    { ExportToModList::JSON, R"({"name":"{name}","url":"{url}","version":"{version}","authors":"{authors}","side":"{side}"},)" },
+    { ExportToModList::CSV, "{name},{url},{version},{side},\"{authors}\"" },
 };
 
 ExportToModListDialog::ExportToModListDialog(QString name, QList<Mod*> mods, QWidget* parent)
@@ -51,10 +51,12 @@ ExportToModListDialog::ExportToModListDialog(QString name, QList<Mod*> mods, QWi
     connect(m_ui->versionCheckBox, &QCheckBox::checkStateChanged, this, &ExportToModListDialog::trigger);
     connect(m_ui->urlCheckBox, &QCheckBox::checkStateChanged, this, &ExportToModListDialog::trigger);
     connect(m_ui->filenameCheckBox, &QCheckBox::checkStateChanged, this, &ExportToModListDialog::trigger);
+    connect(m_ui->sideCheckBox, &QCheckBox::checkStateChanged, this, &ExportToModListDialog::trigger);
     connect(m_ui->authorsButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::Authors); });
     connect(m_ui->versionButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::Version); });
     connect(m_ui->urlButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::Url); });
     connect(m_ui->filenameButton, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::FileName); });
+    connect(m_ui->sideCheckBox, &QPushButton::clicked, this, [this](bool) { addExtra(ExportToModList::Side); });
     connect(m_ui->templateText, &QTextEdit::textChanged, this, [this] {
         if (m_ui->templateText->toPlainText() != exampleLines[m_format]) {
             m_ui->formatComboBox->setCurrentIndex(5);
@@ -141,6 +143,9 @@ void ExportToModListDialog::triggerImp()
     if (m_ui->filenameCheckBox->isChecked()) {
         opt |= ExportToModList::FileName;
     }
+    if (m_ui->sideCheckBox->isChecked()) {
+        opt |= ExportToModList::Side;
+    }
     auto txt = ExportToModList::exportToModList(m_mods, m_format, opt);
     m_ui->finalText->setPlainText(txt);
     switch (m_format) {
@@ -220,6 +225,9 @@ void ExportToModListDialog::addExtra(ExportToModList::OptionalData option)
         case ExportToModList::FileName:
             m_ui->templateText->insertPlainText("{filename}");
             break;
+        case ExportToModList::Side:
+            m_ui->templateText->insertPlainText("{side}");
+            break;
         case ExportToModList::None:
         default:
             break;
@@ -238,4 +246,7 @@ void ExportToModListDialog::enableCustom(bool enabled)
 
     m_ui->filenameCheckBox->setHidden(enabled);
     m_ui->filenameButton->setHidden(!enabled);
+    
+    m_ui->sideCheckBox->setHidden(enabled);
+    m_ui->sideButton->setHidden(!enabled);
 }

@@ -49,7 +49,9 @@ QString toHTML(const QList<Mod*>& mods, ExportToModList::OptionalData extraData)
         if ((extraData & ExportToModList::FileName) != 0) {
             line += QString(" (%1)").arg(mod->fileinfo().fileName().toHtmlEscaped());
         }
-
+        if ((extraData & ExportToModList::Side) != 0 && !mod->side().isEmpty()) {
+            line += QString(" in %1").arg(mod->side().toHtmlEscaped());
+        }
         lines.append(QString("<li>%1</li>").arg(line));
     }
     return QString("<html><body><ul>\n\t%1\n</ul></body></html>").arg(lines.join("\n\t"));
@@ -92,6 +94,9 @@ QString toMarkdown(const QList<Mod*>& mods, ExportToModList::OptionalData extraD
         if ((extraData & ExportToModList::FileName) != 0) {
             line += QString(" (%1)").arg(toMarkdownEscaped(mod->fileinfo().fileName()));
         }
+        if ((extraData & ExportToModList::Side) != 0 && !mod->side().isEmpty()) {
+            line += QString(" in %1").arg(toMarkdownEscaped(mod->side()));
+        }
         lines << "- " + line;
     }
     return lines.join("\n");
@@ -126,6 +131,9 @@ QString toPlainTXT(const QList<Mod*>& mods, ExportToModList::OptionalData extraD
         if ((extraData & ExportToModList::FileName) != 0) {
             line += QString(" (%1)").arg(mod->fileinfo().fileName());
         }
+        if ((extraData & ExportToModList::Side) != 0 && !mod->side().isEmpty()) {
+            line += QString(" in %1").arg(mod->side());
+        }
         lines << line;
     }
     return lines.join("\n");
@@ -159,6 +167,9 @@ QString toJSON(const QList<Mod*>& mods, ExportToModList::OptionalData extraData)
         }
         if ((extraData & ExportToModList::FileName) != 0) {
             line["filename"] = mod->fileinfo().fileName();
+        }
+        if ((extraData & ExportToModList::Side) != 0 && !mod->side().isEmpty()) {
+            line["side"] = mod->side();
         }
         lines << line;
     }
@@ -198,6 +209,9 @@ QString toCSV(const QList<Mod*>& mods, ExportToModList::OptionalData extraData)
         if ((extraData & ExportToModList::FileName) != 0) {
             data << mod->fileinfo().fileName();
         }
+        if ((extraData & ExportToModList::Side) != 0 && !mod->side().isEmpty()) {
+            data << mod->side();
+        }
         lines << data.join(",");
     }
     return lines.join("\n");
@@ -233,6 +247,7 @@ QString exportToModList(const QList<Mod*>& mods, const QString& lineTemplate)
         auto modID = mod->modId();
         auto url = mod->homepage();
         auto ver = mod->version();
+        auto side = mod->side();
         if (ver.isEmpty() && meta != nullptr) {
             ver = meta->version().toString();
         }
@@ -244,7 +259,8 @@ QString exportToModList(const QList<Mod*>& mods, const QString& lineTemplate)
                      .replace("{url}", url)
                      .replace("{version}", ver)
                      .replace("{authors}", authors)
-                     .replace("{filename}", filename);
+                     .replace("{filename}", filename)
+                     .replace("{side}", side);
     }
     return lines.join("\n");
 }
