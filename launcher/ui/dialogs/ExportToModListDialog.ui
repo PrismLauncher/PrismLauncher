@@ -80,7 +80,7 @@
               </sizepolicy>
              </property>
              <property name="toolTip">
-                <string>This text supports the following placeholders:&#10;{name}     - Mod name&#10;{mod_id}   - Mod ID&#10;{url}      - Mod URL&#10;{version}  - Mod version&#10;{authors}  - Mod authors</string>
+                <string>This text supports the following placeholders:&#10;{name}     - Mod name&#10;{mod_id}   - Mod ID&#10;{url}      - Mod URL&#10;{version}  - Mod version&#10;{authors}  - Mod authors&#10;{side}  - Mod Side</string>
              </property>
             </widget>
            </item>
@@ -128,6 +128,13 @@
             </widget>
            </item>
            <item>
+            <widget class="QCheckBox" name="sideCheckBox">
+             <property name="text">
+              <string>Side</string>
+             </property>
+            </widget>
+           </item>
+           <item>
             <widget class="QPushButton" name="versionButton">
              <property name="text">
               <string>Version</string>
@@ -152,6 +159,13 @@
             <widget class="QPushButton" name="filenameButton">
              <property name="text">
               <string>Filename</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="sideButton">
+             <property name="text">
+              <string>Side</string>
              </property>
             </widget>
            </item>
