@@ -23,7 +23,7 @@
 namespace ExportToModList {
 
 enum Formats : std::uint8_t { HTML, MARKDOWN, PLAINTXT, JSON, CSV, CUSTOM };
-enum OptionalDataValue : std::uint8_t { None = 0, Authors = 1U << 0U, Url = 1U << 1U, Version = 1U << 2U, FileName = 1U << 3U };
+enum OptionalDataValue : std::uint8_t { None = 0, Authors = 1U << 0U, Url = 1U << 1U, Version = 1U << 2U, FileName = 1U << 3U, Side = 1U << 4U };
 Q_DECLARE_FLAGS(OptionalData, OptionalDataValue)
 
 QString exportToModList(const QList<Mod*>& mods, Formats format, OptionalData extraData);
