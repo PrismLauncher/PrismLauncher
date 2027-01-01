@@ -16,32 +16,13 @@
 #include "INISettingsObject.h"
 #include "Setting.h"
 
+#include <tuple>
 #include <QDebug>
 #include <QFile>
-
-INISettingsObject::INISettingsObject(QStringList paths, QObject* parent) : SettingsObject(parent)
-{
-    auto first_path = paths.constFirst();
-    for (auto path : paths) {
-        if (!QFile::exists(path))
-            continue;
-
-        if (path != first_path && QFile::exists(path)) {
-            // Copy the fallback to the preferred path.
-            QFile::copy(path, first_path);
-            qDebug() << "Copied settings from" << path << "to" << first_path;
-            break;
-        }
-    }
-
-    m_filePath = first_path;
-    m_ini.loadFile(first_path);
-}
 
 INISettingsObject::INISettingsObject(QString path, QObject* parent) : SettingsObject(parent)
 {
     m_filePath = path;
-    m_ini.loadFile(path);
 }
 
 void INISettingsObject::setFilePath(const QString& filePath)
@@ -49,21 +30,25 @@ void INISettingsObject::setFilePath(const QString& filePath)
     m_filePath = filePath;
 }
 
-bool INISettingsObject::reload()
+Result<> INISettingsObject::reload()
 {
-    if (!m_ini.loadFile(m_filePath)) {
-        return false;
+    const auto loadResult = m_ini.loadFile(m_filePath);
+    if (!loadResult) {
+        return loadResult;
     }
 
     bool suspendSavePrev = m_suspendSave;
     bool doSavePrev = m_doSave;
 
     m_suspendSave = true;
-    bool result = SettingsObject::reload();
+    const auto superResult = SettingsObject::reload();
+    if (!superResult) {
+        return superResult;
+    }
 
     m_suspendSave = suspendSavePrev;
     m_doSave = doSavePrev;
-    return result;
+    return {};
 }
 
 void INISettingsObject::suspendSave()
@@ -106,7 +91,10 @@ void INISettingsObject::doSave()
         m_doSave = true;
     } else {
         qDebug() << "Saving INI settings to" << m_filePath;
-        m_ini.saveFile(m_filePath);
+        auto saveResult = m_ini.saveFile(m_filePath);
+        if (!saveResult.has_value()) {
+            qWarning() << "Failed to save INI settings:" << saveResult.error();
+        }
     }
 }
 

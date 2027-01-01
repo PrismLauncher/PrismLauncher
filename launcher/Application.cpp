@@ -641,8 +641,43 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     // Initialize application settings
     {
-        // Provide a fallback for migration from PolyMC
-        m_settings.reset(new INISettingsObject({ BuildConfig.LAUNCHER_CONFIGFILE, "polymc.cfg", "multimc.cfg" }, this));
+        const auto& configFile = BuildConfig.LAUNCHER_CONFIGFILE;
+
+        // Provide a fallback for migration from PolyMC and MultiMC
+        if (!QFile::exists(configFile)) {
+            for (const auto& fallback : { "polymc.cfg", "multimc.cfg" }) {
+                if (QFile::exists(fallback)) {
+                    if (QFile::copy(fallback, configFile)) {
+                        qDebug() << "Copied global config from" << fallback << "to" << configFile;
+                    } else {
+                        qWarning() << "Failed to copy global config from" << fallback << "to" << configFile;
+                    }
+                    break;
+                }
+            }
+        }
+
+        m_settings = std::make_unique<INISettingsObject>(configFile, this);
+        auto settingsLoadResult = m_settings->reload();
+        if (!settingsLoadResult && QFile::exists(configFile)) {
+            qWarning() << "Failed to load application settings:" << settingsLoadResult.error();
+            auto message =
+                tr("The launcher configuration file could not be loaded. It may have been corrupted or be inaccessible.\n\n"
+                   "If you continue, the launcher settings will be reset.");
+            auto* dialog = CustomMessageBox::selectable(nullptr, tr("Settings Not Loaded"), message, QMessageBox::Critical,
+                                                        QMessageBox::Ok | QMessageBox::Cancel);
+            dialog->setDetailedText(settingsLoadResult.error());
+            if (dialog->exec() != QMessageBox::Ok) {
+                ::exit(1);
+                return;
+            }
+
+            const auto configFileBackup = configFile + ".old";
+            QFile::remove(configFileBackup);
+            if (!QFile::rename(configFile, configFileBackup)) {
+                qWarning() << "Failed to rename" << configFile << "to" << configFileBackup;
+            }
+        }
 
         // Theming
         m_settings->registerSetting("IconTheme", QString());

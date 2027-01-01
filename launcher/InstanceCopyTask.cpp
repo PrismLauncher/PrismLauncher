@@ -127,8 +127,12 @@ void InstanceCopyTask::copyFinished()
         return;
     }
 
-    // FIXME: shouldn't this be able to report errors?
     auto instanceSettings = std::make_unique<INISettingsObject>(FS::PathCombine(m_stagingPath, "instance.cfg"));
+    auto settingsLoadResult = instanceSettings->reload();
+    if (!settingsLoadResult.has_value()) {
+        emitFailed(tr("Could not read copied instance config: %1").arg(settingsLoadResult.error()));
+        return;
+    }
 
     BaseInstance* inst(new NullInstance(m_globalSettings, std::move(instanceSettings), m_stagingPath));
     inst->setName(name());

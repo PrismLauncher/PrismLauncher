@@ -556,23 +556,29 @@ QString InstanceList::rootDirOf(const InstanceId& id) const
     return m_instanceRootDirMap.value(id, primaryDir());
 }
 
-InstanceList::InstListError InstanceList::loadList()
+void InstanceList::loadList()
 {
     auto existingIds = getIdMapping(m_instances);
 
     std::vector<std::unique_ptr<MinecraftInstance>> newList;
+    m_problems.clear();
 
     for (auto& id : discoverInstances()) {
         if (existingIds.contains(id)) {
             existingIds.remove(id);
             qInfo() << "Should keep and soft-reload" << id;
         } else {
-            std::unique_ptr<MinecraftInstance> instPtr = loadInstance(id);
-            if (instPtr) {
-                newList.push_back(std::move(instPtr));
+            auto instResult = loadInstance(id);
+            if (instResult.has_value()) {
+                newList.emplace_back(std::move(instResult.value()));
+            } else {
+                qWarning() << "Error loading instance" << id << "-" << instResult.error();
+                m_problems.append(instResult.error());
             }
         }
     }
+
+    emit problemsChanged(m_problems);
 
     // TODO: looks like a general algorithm with a few specifics inserted. Do something about it.
     if (!existingIds.isEmpty()) {
@@ -614,7 +620,6 @@ InstanceList::InstListError InstanceList::loadList()
         add(newList);
     }
     updateTotalPlayTime();
-    return NoError;
 }
 
 void InstanceList::updateTotalPlayTime()
@@ -698,7 +703,7 @@ void InstanceList::propertiesChanged(MinecraftInstance* inst)
     }
 }
 
-std::unique_ptr<MinecraftInstance> InstanceList::loadInstance(const InstanceId& id)
+Result<std::unique_ptr<MinecraftInstance>> InstanceList::loadInstance(const InstanceId& id)
 {
     if (!m_groupsLoaded) {
         loadGroupList();
@@ -706,13 +711,16 @@ std::unique_ptr<MinecraftInstance> InstanceList::loadInstance(const InstanceId& 
 
     auto instanceRoot = FS::PathCombine(rootDirOf(id), id);
     auto instanceSettings = std::make_unique<INISettingsObject>(FS::PathCombine(instanceRoot, "instance.cfg"));
+    auto settingsLoadResult = instanceSettings->reload();
+    if (!settingsLoadResult.has_value()) {
+        return std::unexpected(tr("%1: %2").arg(instanceRoot, settingsLoadResult.error()));
+    }
 
     instanceSettings->registerSetting("InstanceType", "");
 
     const QString instType = instanceSettings->get("InstanceType").toString();
     if (!instType.isEmpty() && instType != "OneSix") {
-        qDebug() << "Instance " << id << "has invalid type" << instType;
-        return nullptr;
+        return std::unexpected(tr("%1: Has invalid type %2").arg(instanceRoot, instType));
     }
 
     auto inst = std::make_unique<MinecraftInstance>(m_globalSettings, std::move(instanceSettings), instanceRoot);

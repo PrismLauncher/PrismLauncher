@@ -91,18 +91,14 @@ class InstanceList : public QAbstractListModel {
         InstancePointerRole = 0x34B1CB48,  ///< Return pointer to real instance
         InstanceIDRole = 0x34B1CB49        ///< Return id if the instance
     };
-    /*!
-     * \brief Error codes returned by functions in the InstanceList class.
-     * NoError Indicates that no error occurred.
-     * UnknownError indicates that an unspecified error occurred.
-     */
-    enum InstListError : std::uint8_t { NoError = 0, UnknownError };
 
     MinecraftInstance* at(int i) const { return m_instances.at(i).get(); }
 
     int count() const { return static_cast<int>(m_instances.size()); }
 
-    InstListError loadList();
+    const QStringList& problems() const { return m_problems; }
+
+    void loadList();
     void saveNow();
 
     /* O(n) */
@@ -164,6 +160,7 @@ class InstanceList : public QAbstractListModel {
 
    signals:
     void instancesChanged();
+    void problemsChanged(const QStringList& problems);
     void instanceSelectRequest(QString instanceId);
     void groupsChanged(QSet<QString> groups);
 
@@ -181,7 +178,7 @@ class InstanceList : public QAbstractListModel {
     void loadGroupList();
     void saveGroupList();
     QList<InstanceId> discoverInstances();
-    std::unique_ptr<MinecraftInstance> loadInstance(const InstanceId& id);
+    Result<std::unique_ptr<MinecraftInstance>> loadInstance(const InstanceId& id);
 
     void increaseGroupCount(const QString& group);
     void decreaseGroupCount(const QString& group);
@@ -189,6 +186,7 @@ class InstanceList : public QAbstractListModel {
    private:
     int64_t m_totalPlayTime = 0;
     std::vector<std::unique_ptr<MinecraftInstance>> m_instances;
+    QStringList m_problems;
     // id -> refs
     QMap<QString, GroupData> m_groupDataCache;
 
