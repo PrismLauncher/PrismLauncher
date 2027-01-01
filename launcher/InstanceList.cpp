@@ -556,11 +556,12 @@ QString InstanceList::rootDirOf(const InstanceId& id) const
     return m_instanceRootDirMap.value(id, primaryDir());
 }
 
-InstanceList::InstListError InstanceList::loadList()
+void InstanceList::loadList()
 {
     auto existingIds = getIdMapping(m_instances);
 
     std::vector<std::unique_ptr<MinecraftInstance>> newList;
+    m_problems.clear();
 
     for (auto& id : discoverInstances()) {
         if (existingIds.contains(id)) {
@@ -572,9 +573,12 @@ InstanceList::InstListError InstanceList::loadList()
                 newList.emplace_back(std::move(instResult.value()));
             } else {
                 qWarning() << "Error loading instance" << id << "-" << instResult.error();
+                m_problems.append(instResult.error());
             }
         }
     }
+
+    emit problemsChanged(m_problems);
 
     // TODO: looks like a general algorithm with a few specifics inserted. Do something about it.
     if (!existingIds.isEmpty()) {
@@ -616,7 +620,6 @@ InstanceList::InstListError InstanceList::loadList()
         add(newList);
     }
     updateTotalPlayTime();
-    return NoError;
 }
 
 void InstanceList::updateTotalPlayTime()
