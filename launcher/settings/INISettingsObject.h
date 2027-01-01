@@ -17,8 +17,8 @@
 
 #include <QObject>
 
+#include "Result.h"
 #include "settings/INIFile.h"
-
 #include "settings/SettingsObject.h"
 
 /*!
@@ -27,9 +27,6 @@
 class INISettingsObject : public SettingsObject {
     Q_OBJECT
    public:
-    /** 'paths' is a list of INI files to try, in order, for fallback support. */
-    explicit INISettingsObject(QStringList paths, QObject* parent = nullptr);
-
     explicit INISettingsObject(QString path, QObject* parent = nullptr);
 
     /*!
@@ -44,7 +41,7 @@ class INISettingsObject : public SettingsObject {
      */
     virtual void setFilePath(const QString& filePath);
 
-    bool reload() override;
+    Result<> reload() override;
 
     void suspendSave() override;
     void resumeSave() override;

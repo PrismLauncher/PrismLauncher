@@ -403,7 +403,7 @@ bool BaseInstance::canLaunch() const
     return (!hasVersionBroken() && !isRunning());
 }
 
-bool BaseInstance::reloadSettings()
+Result<> BaseInstance::reloadSettings()
 {
     return m_settings->reload();
 }

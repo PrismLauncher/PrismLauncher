@@ -353,6 +353,11 @@ void InstanceImportTask::processMultiMC()
 {
     QString configPath = FS::PathCombine(m_stagingPath, "instance.cfg");
     auto instanceSettings = std::make_unique<INISettingsObject>(configPath);
+    auto settingsLoadResult = instanceSettings->reload();
+    if (!settingsLoadResult.has_value()) {
+        emitFailed(tr("Could not load extracted instance.cfg: %1").arg(settingsLoadResult.error()));
+        return;
+    }
 
     NullInstance instance(m_globalSettings, std::move(instanceSettings), m_stagingPath);
 

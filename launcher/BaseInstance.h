@@ -48,6 +48,7 @@
 #include <cstdint>
 
 #include "QObjectPtr.h"
+#include "Result.h"
 #include "RuntimeContext.h"
 #include "minecraft/auth/MinecraftAccount.h"
 #include "minecraft/launch/MinecraftTarget.h"
@@ -258,7 +259,7 @@ class BaseInstance : public QObject {
 
     virtual void populateLaunchMenu(QMenu* menu) = 0;
 
-    bool reloadSettings();
+    Result<> reloadSettings();
 
     /**
      * 'print' a verbose description of the instance into a QStringList

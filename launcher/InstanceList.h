@@ -181,7 +181,7 @@ class InstanceList : public QAbstractListModel {
     void loadGroupList();
     void saveGroupList();
     QList<InstanceId> discoverInstances();
-    std::unique_ptr<MinecraftInstance> loadInstance(const InstanceId& id);
+    Result<std::unique_ptr<MinecraftInstance>> loadInstance(const InstanceId& id);
 
     void increaseGroupCount(const QString& group);
     void decreaseGroupCount(const QString& group);

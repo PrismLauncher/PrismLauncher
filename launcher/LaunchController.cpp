@@ -371,8 +371,9 @@ void LaunchController::launchInstance()
     Q_ASSERT(m_instance != nullptr);
     Q_ASSERT(m_session.get() != nullptr);
 
-    if (!m_instance->reloadSettings()) {
-        QMessageBox::critical(m_parentWidget, tr("Error!"), tr("Couldn't load the instance profile."));
+    const auto reloadSettingsResult = m_instance->reloadSettings();
+    if (!reloadSettingsResult) {
+        QMessageBox::critical(m_parentWidget, tr("Error!"), tr("Couldn't reload instance settings: %1").arg(reloadSettingsResult.error()));
         emitFailed(tr("Couldn't load the instance profile."));
         return;
     }

@@ -23,6 +23,8 @@
 #include <QVariant>
 #include <memory>
 
+#include "Result.h"
+
 #ifdef Q_OS_MACOS
 #include "macsandbox/SecurityBookmarkFileAccess.h"
 #endif
@@ -166,9 +168,9 @@ class SettingsObject : public QObject {
 
     /*!
      * \brief Reloads the settings and emit signals for changed settings
-     * \return True if reloading was successful
+     * \return Result representing success or failure.
      */
-    virtual bool reload();
+    virtual Result<> reload();
 
     virtual void suspendSave() = 0;
     virtual void resumeSave() = 0;

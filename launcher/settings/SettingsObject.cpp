@@ -217,12 +217,12 @@ bool SettingsObject::contains(const QString& id)
     return m_settings.contains(id);
 }
 
-bool SettingsObject::reload()
+Result<> SettingsObject::reload()
 {
     for (auto setting : m_settings.values()) {
         setting->set(setting->get());
     }
-    return true;
+    return {};
 }
 
 void SettingsObject::connectSignals(const Setting& setting)
