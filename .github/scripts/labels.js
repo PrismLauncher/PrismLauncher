@@ -2,9 +2,12 @@
 
 const NEEDS_REBASE_LABEL = 'status: needs rebase';
 const BASE_BRANCH = 'develop';
-const ISSUE_LABEL_GROUPS = [
-    ['priority: critical', 'priority: high', 'priority: medium', 'priority: low'],
-    ['complexity: high', 'complexity: medium', 'complexity: low'],
+const LABEL_SYNC_PREFIXES = [
+    'priority: critical', 'priority: high', 'priority: medium', 'priority: low',
+    'complexity: high', 'complexity: medium', 'complexity: low',
+    'type: bugfix', 'type: enhancement',
+    'area:',
+    'platform:',
 ];
 
 module.exports = async ({github, context}) => {
@@ -51,7 +54,7 @@ async function syncPullRequestRebaseLabel(github, owner, repo, number) {
 }
 
 /**
- * Adds the highest priority and complexity labels of the issues linked to the pull request, unless it already has one.
+ * Adds the labels of the linked issues matching the first prefix of each category, unless the pull request has or ever had a label of that category.
  */
 async function addPullRequestIssueLabels(github, owner, repo, number) {
     const {repository: {pullRequest: pull}} = await github.graphql(`
@@ -59,18 +62,23 @@ async function addPullRequestIssueLabels(github, owner, repo, number) {
             repository(owner: $owner, name: $repo) {
                 pullRequest(number: $number) {
                     labels(first: 100) { nodes { name } }
+                    timelineItems(itemTypes: [LABELED_EVENT], first: 100) { nodes { ... on LabeledEvent { label { name } } } }
                     closingIssuesReferences(first: 50) { nodes { labels(first: 100) { nodes { name } } } }
                 }
             }
         }`, {owner, repo, number});
 
-    const pullLabels = pull.labels.nodes.map(x => x.name);
-    const issueLabels = pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes.map(x => x.name));
+    const pullLabels = [...pull.labels.nodes, ...pull.timelineItems.nodes.map(x => x.label)].map(x => x.name);
+    const issueLabels = [...new Set(pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes)
+        .map(x => x.name === 'bug: confirmed' ? 'type: bugfix' : x.name))];
 
-    const labels = ISSUE_LABEL_GROUPS
-        .filter(group => !group.some(label => pullLabels.includes(label)))
-        .map(group => group.find(label => issueLabels.includes(label)))
-        .filter(label => label !== undefined);
+    const labels = [];
+    for (const prefix of LABEL_SYNC_PREFIXES) {
+        const category = prefix.split(':')[0];
+        if (![...pullLabels, ...labels].some(label => label.startsWith(`${category}:`))) {
+            labels.push(...issueLabels.filter(label => label.startsWith(prefix)));
+        }
+    }
     if (labels.length > 0) {
         console.log(`Will add labels ${labels.join(', ')}`);
         await github.rest.issues.addLabels({owner, repo, issue_number: number, labels});
