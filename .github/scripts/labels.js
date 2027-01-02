@@ -2,13 +2,13 @@
 
 const NEEDS_REBASE_LABEL = 'status: needs rebase';
 const BASE_BRANCH = 'develop';
-const ISSUE_LABEL_GROUPS = [
-    ['priority: critical', 'priority: high', 'priority: medium', 'priority: low'],
-    ['complexity: high', 'complexity: medium', 'complexity: low'],
+const LABEL_SYNC_PREFIXES = [
+    'priority: critical', 'priority: high', 'priority: medium', 'priority: low',
+    'complexity: high', 'complexity: medium', 'complexity: low',
+    'type: bugfix', 'type: enhancement',
+    'area:',
+    'platform:',
 ];
-const ISSUE_LABEL_PREFIXES = ['area: ', 'platform: '];
-const TYPE_LABEL_PREFIX = 'type: ';
-const ISSUE_TYPE_LABELS = new Map([['type: enhancement', 'type: enhancement'], ['bug: confirmed', 'type: bugfix']]);
 
 module.exports = async ({github, context}) => {
     const owner = context.payload.repository.owner.login;
@@ -54,7 +54,7 @@ async function syncPullRequestRebaseLabel(github, owner, repo, number) {
 }
 
 /**
- * Adds the highest priority and complexity labels, all area and platform labels and the enhancement or bugfix label of the issues linked to the pull request, unless it has or ever had one.
+ * Adds the labels of the linked issues matching the first prefix of each category, unless the pull request has or ever had a label of that category.
  */
 async function addPullRequestIssueLabels(github, owner, repo, number) {
     const {repository: {pullRequest: pull}} = await github.graphql(`
@@ -69,20 +69,15 @@ async function addPullRequestIssueLabels(github, owner, repo, number) {
         }`, {owner, repo, number});
 
     const pullLabels = [...pull.labels.nodes, ...pull.timelineItems.nodes.map(x => x.label)].map(x => x.name);
-    const issueLabels = pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes.map(x => x.name));
+    const issueLabels = [...new Set(pull.closingIssuesReferences.nodes.flatMap(issue => issue.labels.nodes)
+        .map(x => x.name === 'bug: confirmed' ? 'type: bugfix' : x.name))];
 
-    const labels = ISSUE_LABEL_GROUPS
-        .filter(group => !group.some(label => pullLabels.includes(label)))
-        .map(group => group.find(label => issueLabels.includes(label)))
-        .filter(label => label !== undefined);
-    for (const prefix of ISSUE_LABEL_PREFIXES) {
-        if (!pullLabels.some(label => label.startsWith(prefix))) {
-            labels.push(...new Set(issueLabels.filter(label => label.startsWith(prefix))));
+    const labels = [];
+    for (const prefix of LABEL_SYNC_PREFIXES) {
+        const category = prefix.split(':')[0];
+        if (![...pullLabels, ...labels].some(label => label.startsWith(`${category}:`))) {
+            labels.push(...issueLabels.filter(label => label.startsWith(prefix)));
         }
-    }
-    const types = [...new Set(issueLabels.map(label => ISSUE_TYPE_LABELS.get(label)).filter(label => label !== undefined))];
-    if (types.length === 1 && !pullLabels.some(label => label.startsWith(TYPE_LABEL_PREFIX))) {
-        labels.push(types[0]);
     }
     if (labels.length > 0) {
         console.log(`Will add labels ${labels.join(', ')}`);
